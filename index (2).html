@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102b46">
+<title>Euro Cars Calcul | حاسبة جمركة السيارات الجزائرية</title>
+<style>
+:root{--navy:#102b46;--blue:#1d527b;--gold:#e5b65c;--bg:#f3f6f9;--ink:#182b3d;--muted:#647789;--line:#dce4eb;--white:#fff;--green:#137a55;--red:#b33b36}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+header{background:linear-gradient(120deg,#0d243b,#19496d);color:#fff;padding:25px 18px 30px}.wrap{max-width:1160px;margin:auto}.top{display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{display:flex;align-items:center;gap:12px}.logo{width:48px;height:48px;border-radius:14px;background:#ffffff18;border:1px solid #ffffff45;display:grid;place-items:center;font-size:25px}.brand b{letter-spacing:1px;font-size:19px}.brand small{display:block;color:#c5d8e7;font-size:11px;letter-spacing:2px}.hero{padding-top:20px}.hero h1{font-size:clamp(24px,4vw,36px);margin:0 0 8px}.hero p{margin:0;color:#d1e0eb;max-width:760px;line-height:1.7}
+button,select,input{font:inherit}button{cursor:pointer;border:0;border-radius:10px;padding:10px 14px;font-weight:700}.lang{background:#fff;color:var(--navy)}nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}.tab{background:#ffffff18;color:#e7f0f7;border:1px solid #ffffff25}.tab.active{background:var(--gold);color:#182b3d}
+main{padding:20px 14px 40px}.view{display:none}.view.active{display:block}.grid{display:grid;grid-template-columns:1.08fr .92fr;gap:17px}.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:19px;box-shadow:0 5px 20px #18344b0a;margin-bottom:16px}.card h2{font-size:18px;margin:0 0 15px}.fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{display:flex;flex-direction:column;gap:6px}.full{grid-column:1/-1}label{font-size:13px;font-weight:700;color:#3d5265}input,select{width:100%;padding:10px 11px;border:1px solid #cdd8e1;border-radius:9px;background:#fff;color:var(--ink);min-width:0}input:focus,select:focus{outline:2px solid #75a9d0;border-color:var(--blue)}.hint{font-size:11px;color:var(--muted);line-height:1.55}.section{border-top:1px solid var(--line);padding-top:15px;margin-top:16px}.section h3{font-size:14px;margin:0 0 11px;color:var(--blue)}.check{display:flex;align-items:center;gap:8px;font-size:12px;margin-top:10px}.check input{width:auto}.result{background:linear-gradient(150deg,#102b46,#1a4b70);color:#fff;border-radius:14px;padding:17px}.muted{color:#c4d7e5;font-size:12px}.total{font-size:clamp(25px,4vw,35px);font-weight:800;margin:4px 0 12px;direction:ltr;text-align:right}.resultrow{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #ffffff24;font-size:13px}.resultrow strong{direction:ltr;white-space:nowrap}.summary{margin-top:12px;background:#f0f5f8;color:var(--ink);padding:12px;border-radius:11px}.summary div{display:flex;justify-content:space-between;gap:10px;padding:5px 0;font-size:13px}.summary strong{direction:ltr}.warning{background:#fff7e8;border:1px solid #f1d59f;color:#6d4b13;padding:11px;border-radius:10px;font-size:12px;line-height:1.65;margin-top:12px}.ok{background:#eaf6f0;border:1px solid #b9e1ce;color:#145b40;padding:10px;border-radius:9px;font-size:12px;margin-top:12px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.primary{background:var(--gold);color:#182b3d}.secondary{background:#eaf0f5;color:var(--navy)}.outline{background:#fff;border:1px solid var(--line);color:var(--navy)}.danger{background:#fff0ef;color:#a52d28}.badge{font-size:11px;padding:4px 8px;border-radius:20px;background:#eaf0f5;color:#36546c}.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}.list{display:grid;gap:9px}.saved{border:1px solid var(--line);padding:12px;border-radius:10px;display:flex;justify-content:space-between;align-items:center;gap:10px}.saved strong{display:block}.saved small{color:var(--muted)}details{border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:13px}summary{font-weight:700;font-size:13px;cursor:pointer}.rategrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}.source{font-size:12px;line-height:1.7}.source a{color:var(--blue);font-weight:700;text-decoration:none}.foot{color:var(--muted);font-size:11px;line-height:1.7;padding:5px 15px 30px}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;font-size:12px}th,td{text-align:start;padding:9px;border-bottom:1px solid var(--line);white-space:nowrap}th{background:#f2f6f9}.notice{padding:13px;border-radius:11px;background:#eef5fa;border:1px solid #d1e2ee;font-size:12px;line-height:1.65}
+@media(max-width:820px){.grid{grid-template-columns:1fr}}@media(max-width:520px){.fields,.two{grid-template-columns:1fr}.rategrid{grid-template-columns:1fr 1fr}.card{padding:15px}.brand b{font-size:16px}}
+@media print{body{background:#fff}.no-print,header nav,header .lang{display:none!important}main{padding:0}.view{display:none!important}#calcView{display:block!important}.grid{display:block}.card{box-shadow:none;border:0;padding:5px}.result{background:#fff;color:#111;border:1px solid #aaa}.muted{color:#555}.resultrow{border-color:#ddd}.summary{background:#f5f5f5}.foot{padding-top:20px}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+ <div class="top"><div class="brand"><div class="logo">🚘</div><div><b>EURO CARS CALCUL</b><small>ALGERIA · VEHICLE IMPORT PLATFORM</small></div></div><button class="lang" id="langBtn">Français</button></div>
+ <div class="hero"><h1 data-ar="منصة حساب جمركة السيارات في الجزائر" data-fr="Plateforme de simulation douanière automobile en Algérie">منصة حساب جمركة السيارات في الجزائر</h1><p data-ar="حاسبة متقدمة، قاعدة موديلات مرجعية، مقارنة السيارات، سجل المحاكاة، وتقرير قابل للطباعة. الأرقام تتوقف على التعريفة الرسمية والملف الجمركي." data-fr="Calculateur avancé, catalogue indicatif, comparaison, historique et rapport imprimable. Les montants dépendent du tarif officiel et du dossier douanier.">حاسبة متقدمة، قاعدة موديلات مرجعية، مقارنة السيارات، سجل المحاكاة، وتقرير قابل للطباعة. الأرقام تتوقف على التعريفة الرسمية والملف الجمركي.</p></div>
+ <nav class="no-print"><button class="tab active" data-tab="calcView" data-ar="الحاسبة" data-fr="Calculateur">الحاسبة</button><button class="tab" data-tab="catalogView" data-ar="كتالوج السيارات" data-fr="Catalogue véhicules">كتالوج السيارات</button><button class="tab" data-tab="compareView" data-ar="المقارنة" data-fr="Comparaison">المقارنة</button><button class="tab" data-tab="historyView" data-ar="سجل الحسابات" data-fr="Historique">سجل الحسابات</button><button class="tab" data-tab="lawView" data-ar="القوانين والمصادر" data-fr="Règles & sources">القوانين والمصادر</button></nav>
+</div></header>
+<main class="wrap">
+<section class="view active" id="calcView">
+<div class="grid">
+ <div>
+  <div class="card">
+   <h2 data-ar="1. بيانات السيارة" data-fr="1. Informations du véhicule">1. بيانات السيارة</h2>
+   <div class="fields">
+    <div class="field"><label data-ar="الماركة" data-fr="Marque">الماركة</label><select id="make"><option value="">— اختر —</option></select></div>
+    <div class="field"><label data-ar="الموديل" data-fr="Modèle">الموديل</label><select id="model"><option value="">— اختر —</option></select></div>
+    <div class="field"><label data-ar="نسخة / محرك" data-fr="Version / moteur">نسخة / محرك</label><input id="version" placeholder="مثال: 1.5T DCT"></div>
+    <div class="field"><label data-ar="حالة السيارة" data-fr="État">حالة السيارة</label><select id="condition"><option value="used" data-ar="مستعملة" data-fr="Occasion">مستعملة</option><option value="new" data-ar="جديدة" data-fr="Neuve">جديدة</option></select></div>
+    <div class="field"><label data-ar="نوع الوقود" data-fr="Énergie">نوع الوقود</label><select id="fuel"><option value="petrol" data-ar="بنزين" data-fr="Essence">بنزين</option><option value="diesel" data-ar="ديزل" data-fr="Diesel">ديزل</option><option value="hybrid" data-ar="هجين" data-fr="Hybride">هجين</option><option value="electric" data-ar="كهربائية" data-fr="Électrique">كهربائية</option></select></div>
+    <div class="field"><label data-ar="سعة المحرك (سم³)" data-fr="Cylindrée (cm³)">سعة المحرك (سم³)</label><input id="cc" type="number" min="0" value="1498"></div>
+    <div class="field"><label data-ar="سنة أول سير" data-fr="Année 1ère circulation">سنة أول سير</label><input id="year" type="number" min="1990" max="2026" value="2025"></div>
+    <div class="field"><label data-ar="نوع الهيكل / التعريفة" data-fr="Catégorie tarifaire">نوع الهيكل / التعريفة</label><select id="category"><option value="8703">8703 — سيارات نقل الأشخاص</option><option value="8704">8704 — نقل البضائع</option><option value="other">أخرى / Other</option></select></div>
+   </div>
+   <div class="section"><h3 data-ar="2. القيمة والعملة" data-fr="2. Valeur et devise">2. القيمة والعملة</h3>
+    <div class="fields">
+     <div class="field"><label data-ar="سعر الشراء" data-fr="Prix d'achat">سعر الشراء</label><input id="price" type="number" min="0" value="12000"></div>
+     <div class="field"><label data-ar="عملة الشراء" data-fr="Devise d'achat">عملة الشراء</label><select id="currency"><option>EUR</option><option>USD</option><option>DZD</option></select></div>
+     <div class="field"><label data-ar="النقل / الشحن" data-fr="Transport / fret">النقل / الشحن</label><input id="freight" type="number" min="0" value="900"></div>
+     <div class="field"><label data-ar="التأمين" data-fr="Assurance">التأمين</label><input id="insurance" type="number" min="0" value="100"></div>
+     <div class="field"><label data-ar="عملة النقل والتأمين" data-fr="Devise fret / assurance">عملة النقل والتأمين</label><select id="costCurrency"><option>EUR</option><option>USD</option><option>DZD</option></select></div>
+     <div class="field"><label data-ar="سعر اليورو إلى الدينار" data-fr="Taux EUR vers DZD">سعر اليورو إلى الدينار</label><input id="fxEUR" type="number" min="0" step=".0001" value="149.9577"></div>
+     <div class="field"><label data-ar="سعر الدولار إلى الدينار" data-fr="Taux USD vers DZD">سعر الدولار إلى الدينار</label><input id="fxUSD" type="number" min="0" step=".0001" value="139.8989"></div>
+     <div class="field"><label data-ar="تاريخ سعر الصرف" data-fr="Date du taux">تاريخ سعر الصرف</label><input id="fxDate" type="date"></div>
+     <div class="field"><label data-ar="مصدر سعر الصرف" data-fr="Source du taux">مصدر سعر الصرف</label><select id="fxSource"><option value="manual" data-ar="إدخال يدوي" data-fr="Saisie manuelle">إدخال يدوي</option><option value="bank" data-ar="بنك الجزائر / بنك وسيط" data-fr="Banque d'Algérie / banque">بنك الجزائر / بنك وسيط</option><option value="other" data-ar="مصدر آخر" data-fr="Autre source">مصدر آخر</option></select></div>
+    </div>
+    <div class="notice" style="margin-top:12px">
+      <b data-ar="مرجع أسعار بنك الجزائر" data-fr="Référence des cours de la Banque d'Algérie">مرجع أسعار بنك الجزائر</b>
+      <div class="rategrid">
+        <div><small>EUR → DZD</small><br><strong>149.9577</strong></div>
+        <div><small>USD → DZD</small><br><strong>139.8989</strong></div>
+        <div><small data-ar="تاريخ المرجع" data-fr="Date de référence">تاريخ المرجع</small><br><strong>23-12-2026</strong></div>
+      </div>
+      <div class="actions"><button class="secondary" id="applyOfficialRate" type="button" data-ar="استخدام سعر العملة المختارة" data-fr="Utiliser le taux de la devise choisie">استخدام سعر العملة المختارة</button><a class="outline" style="display:inline-block;padding:10px 14px;border-radius:10px;text-decoration:none;font-weight:700" href="https://www.bank-of-algeria.dz/taux-de-change-journalier/" target="_blank" rel="noopener" data-ar="فتح أسعار بنك الجزائر" data-fr="Voir les cours officiels">فتح أسعار بنك الجزائر</a></div>
+      <p id="fxStatus" class="hint" data-ar="أسعار مرجعية منشورة لبنك الجزائر بتاريخ 23 ديسمبر 2026؛ ليست تحديثاً حياً. تحقق من سعر يوم التصريح الجمركي قبل الاعتماد." data-fr="Cours de référence publiés par la Banque d'Algérie au 23 décembre 2026 ; ce n'est pas une mise à jour en direct. Vérifiez le cours applicable à la date de déclaration.">أسعار مرجعية منشورة لبنك الجزائر بتاريخ 23 ديسمبر 2026؛ ليست تحديثاً حياً. تحقق من سعر يوم التصريح الجمركي قبل الاعتماد.</p>
+    </div>
+    <p class="hint" data-ar="أدخل سعر الصرف المعتمد لكل عملة مستخدمة في الشراء أو الشحن. لا نستخدم سعر السوق الموازي. زر الاستخدام يملأ مرجع اليورو أو الدولار." data-fr="Saisissez le taux applicable à la déclaration. Le marché parallèle n'est pas utilisé. Le bouton renseigne uniquement la référence EUR ou USD disponible.">أدخل سعر الصرف المعتمد في التصريح الجمركي. لا نستخدم سعر السوق الموازي. زر الاستخدام يملأ السعر المرجعي المتاح لليورو أو الدولار فقط.</p>
+   </div>
+   <div class="section"><h3 data-ar="3. نظام الاستيراد والأهلية" data-fr="3. Régime d'importation et éligibilité">3. نظام الاستيراد والأهلية</h3>
+    <div class="fields">
+     <div class="field"><label data-ar="النظام" data-fr="Régime">النظام</label><select id="regime"><option value="ordinary" data-ar="استيراد عادي / جديد" data-fr="Régime de droit commun / neuf">استيراد عادي / جديد</option><option value="under3" data-ar="فرد مقيم — مستعمل أقل من 3 سنوات" data-fr="Particulier résident — occasion moins de 3 ans">فرد مقيم — مستعمل أقل من 3 سنوات</option><option value="return5" data-ar="عودة نهائية / تغيير الإقامة (شروط خاصة)" data-fr="Retour définitif / changement de résidence">عودة نهائية / تغيير الإقامة (شروط خاصة)</option></select></div>
+     <div class="field"><label data-ar="صفة المستورد" data-fr="Importateur">صفة المستورد</label><select id="resident"><option value="resident">فرد مقيم بالجزائر</option><option value="nonresident">غير مقيم / مهني</option></select></div>
+     <div class="field"><label data-ar="تاريخ دخول السيارة" data-fr="Date d'entrée du véhicule">تاريخ دخول السيارة</label><input id="entryDate" type="date"></div>
+     <div class="field"><label data-ar="عدد سنوات منذ الاستفادة السابقة" data-fr="Années depuis le dernier avantage">عدد سنوات منذ الاستفادة السابقة</label><input id="lastBenefit" type="number" min="0" value="3"></div>
+    </div>
+    <label class="check"><input id="personal" type="checkbox" checked><span data-ar="للاستعمال الشخصي وعلى العملة الخاصة / حساب العملة" data-fr="Usage personnel et devises propres">للاستعمال الشخصي وعلى العملة الخاصة / حساب العملة</span></label>
+    <label class="check"><input id="lpg" type="checkbox"><span data-ar="السيارة المستعملة مجهزة أو قابلة للتحويل إلى GPL/GNC" data-fr="Véhicule usagé équipé ou adaptable GPL/GNC">السيارة المستعملة مجهزة أو قابلة للتحويل إلى GPL/GNC</span></label>
+    <label class="check"><input id="four" type="checkbox"><span>4×4</span></label>
+   </div>
+   <details><summary data-ar="إعدادات التعريفة والضرائب (للمختصين)" data-fr="Tarif et taxes (paramètres avancés)">إعدادات التعريفة والضرائب (للمختصين)</summary>
+    <p class="hint" data-ar="لا توجد نسبة واحدة لكل السيارات: الحقوق مرتبطة بالرمز التعريفي الكامل ذي 10 أرقام والمنشأ والاتفاقيات. القيم أدناه افتراضية للتجربة فقط ويجب إدخالها من التعريفة الرسمية." data-fr="Il n'existe pas un taux unique pour toutes les voitures : les droits dépendent du code tarifaire complet à 10 chiffres, de l'origine et des accords. Les valeurs ci-dessous sont des exemples à remplacer par le tarif officiel.">لا توجد نسبة واحدة لكل السيارات: الحقوق مرتبطة بالرمز التعريفي الكامل ذي 10 أرقام والمنشأ والاتفاقيات. القيم أدناه افتراضية للتجربة فقط ويجب إدخالها من التعريفة الرسمية.</p>
+    <div class="fields">
+     <div class="field"><label>Code HS / NDP (10 chiffres)</label><input id="hs" placeholder="8703.xx.xx.xx"></div>
+     <div class="field"><label data-ar="حقوق الجمارك (%)" data-fr="Droits de douane (%)">حقوق الجمارك (%)</label><select id="ddRate"><option value="0">0%</option><option value="5">5%</option><option value="15" selected>15%</option><option value="30">30%</option><option value="60">60%</option></select></div>
+     <div class="field"><label>TIC (%)</label><input id="ticRate" type="number" min="0" max="100" value="0"></div>
+     <div class="field"><label data-ar="مساهمة التضامن (%)" data-fr="Contribution de solidarité (%)">مساهمة التضامن (%)</label><input id="solidRate" type="number" min="0" max="100" value="2"></div>
+     <div class="field"><label>TVA (%)</label><input id="vatRate" type="number" min="0" max="100" value="19"></div>
+     <div class="field"><label data-ar="رسوم أخرى (%)" data-fr="Autres taxes (%)">رسوم أخرى (%)</label><input id="otherRate" type="number" min="0" max="100" value="0"></div>
+    </div>
+    <div class="actions"><button class="secondary" id="defaults" data-ar="استعادة قيم التجربة" data-fr="Réinitialiser les valeurs de démonstration">استعادة قيم التجربة</button><button class="outline" id="lookupTariff" type="button" data-ar="التحقق من رمز التعريفة لدى الجمارك" data-fr="Vérifier le code tarifaire aux Douanes">التحقق من رمز التعريفة لدى الجمارك</button></div>
+    <p class="hint" data-ar="أدخل رمزاً جمركياً كاملاً من 10 أرقام دون نقاط. سيتم فتح صفحة التعريفة الرسمية لهذا الرمز إن كانت متاحة." data-fr="Saisissez un code tarifaire complet de 10 chiffres, sans points. La page officielle de ce code sera ouverte si elle existe.">أدخل رمزاً جمركياً كاملاً من 10 أرقام دون نقاط. سيتم فتح صفحة التعريفة الرسمية لهذا الرمز إن كانت متاحة.</p>
+   </details>
+  </div>
+ </div>
+ <div>
+  <div class="card"><h2 data-ar="نتيجة المحاكاة" data-fr="Résultat de la simulation">نتيجة المحاكاة</h2>
+   <div class="result"><div class="muted" data-ar="إجمالي الحقوق والضرائب" data-fr="Total droits et taxes">إجمالي الحقوق والضرائب</div><div class="total" id="taxTotal">— DA</div>
+    <div class="resultrow"><span>Valeur CIF / القيمة الجمركية</span><strong id="cif">—</strong></div>
+    <div class="resultrow"><span data-ar="حقوق الجمارك" data-fr="Droits de douane">حقوق الجمارك</span><strong id="dd">—</strong></div>
+    <div class="resultrow"><span>TIC</span><strong id="tic">—</strong></div>
+    <div class="resultrow"><span data-ar="مساهمة التضامن" data-fr="Contribution de solidarité">مساهمة التضامن</span><strong id="solid">—</strong></div>
+    <div class="resultrow"><span>TVA</span><strong id="vat">—</strong></div>
+    <div class="resultrow"><span data-ar="رسوم أخرى" data-fr="Autres taxes">رسوم أخرى</span><strong id="other">—</strong></div>
+   </div>
+   <div class="summary"><div><span data-ar="ثمن السيارة بعد التحويل" data-fr="Prix converti">ثمن السيارة بعد التحويل</span><strong id="priceDzd">—</strong></div><div><span data-ar="الشحن والتأمين" data-fr="Transport et assurance">الشحن والتأمين</span><strong id="costDzd">—</strong></div><div><span data-ar="نسبة تخفيض المادة 110" data-fr="Réduction art. 110">نسبة تخفيض المادة 110</span><strong id="discount">—</strong></div><div><b data-ar="التكلفة الإجمالية التقديرية" data-fr="Coût total estimé">التكلفة الإجمالية التقديرية</b><strong id="grand">—</strong></div></div>
+   <div id="eligibility" class="warning">أدخل بيانات السيارة لمشاهدة نتيجة تقديرية.</div>
+   <div class="actions no-print"><button class="primary" id="save" data-ar="حفظ الحساب" data-fr="Enregistrer">حفظ الحساب</button><button class="secondary" id="print" data-ar="طباعة / PDF" data-fr="Imprimer / PDF">طباعة / PDF</button><button class="outline" id="compareAdd" data-ar="إضافة للمقارنة" data-fr="Ajouter à comparer">إضافة للمقارنة</button><button class="outline" id="reset" data-ar="مسح الحقول" data-fr="Effacer">مسح الحقول</button></div>
+   <p class="hint" data-ar="الحساب محاكاة وليست تصفية جمركية رسمية. لا يشمل مصاريف الميناء والتخزين والوسيط والتسجيل والفحص الفني وأي مبالغ غير مدخلة." data-fr="Simulation indicative, non liquidation douanière officielle. Hors port, magasinage, transitaire, immatriculation, contrôle technique et frais non saisis.">الحساب محاكاة وليست تصفية جمركية رسمية. لا يشمل مصاريف الميناء والتخزين والوسيط والتسجيل والفحص الفني وأي مبالغ غير مدخلة.</p>
+  </div>
+  <div class="card"><h2 data-ar="مصاريف إضافية اختيارية" data-fr="Frais supplémentaires facultatifs">مصاريف إضافية اختيارية</h2><div class="fields">
+   <div class="field"><label data-ar="الميناء والتخزين (دج)" data-fr="Port et magasinage (DA)">الميناء والتخزين (دج)</label><input id="port" type="number" min="0" value="0"></div>
+   <div class="field"><label data-ar="الوسيط الجمركي (دج)" data-fr="Transitaire (DA)">الوسيط الجمركي (دج)</label><input id="broker" type="number" min="0" value="0"></div>
+   <div class="field"><label data-ar="الفحص والتسجيل (دج)" data-fr="Contrôle et immatriculation (DA)">الفحص والتسجيل (دج)</label><input id="registration" type="number" min="0" value="0"></div>
+   <div class="field"><label data-ar="مصاريف أخرى (دج)" data-fr="Autres frais (DA)">مصاريف أخرى (دج)</label><input id="misc" type="number" min="0" value="0"></div>
+  </div><p class="hint" data-ar="تضاف هذه المبالغ إلى إجمالي تكلفة الوصول ولا تدخل في قاعدة حساب الضرائب." data-fr="Ces montants sont ajoutés au coût total rendu, sans entrer dans l'assiette fiscale.">تضاف هذه المبالغ إلى إجمالي تكلفة الوصول ولا تدخل في قاعدة حساب الضرائب.</p></div>
+ </div>
+</div>
+</section>
+<section class="view" id="catalogView">
+ <div class="card"><h2 data-ar="كتالوج مرجعي للسيارات الشائعة" data-fr="Catalogue indicatif des modèles courants">كتالوج مرجعي للسيارات الشائعة</h2>
+ <p class="notice" data-ar="الكتالوج أمثلة مساعدة فقط. تختلف سعة المحرك والوقود حسب السوق وسنة الصنع والنسخة. اختيار الموديل يملأ بيانات أولية، ويجب مطابقتها مع شهادة التسجيل والفاتورة." data-fr="Catalogue indicatif. Cylindrée et énergie varient selon le marché, l'année et la finition. La sélection préremplit des données à confirmer sur les documents du véhicule.">الكتالوج أمثلة مساعدة فقط. تختلف سعة المحرك والوقود حسب السوق وسنة الصنع والنسخة. اختيار الموديل يملأ بيانات أولية، ويجب مطابقتها مع شهادة التسجيل والفاتورة.</p>
+ <div class="fields"><div class="field"><label data-ar="بحث عن سيارة" data-fr="Rechercher un véhicule">بحث عن سيارة</label><input id="catalogSearch" placeholder="Geely, Fiat, Hyundai..."></div><div class="field"><label data-ar="الماركة" data-fr="Marque">الماركة</label><select id="catalogMake"><option value="">كل الماركات</option></select></div></div>
+ <div class="tablewrap" style="margin-top:15px"><table><thead><tr><th>Marque</th><th>Modèle</th><th>Motorisation indicative</th><th>cm³</th><th></th></tr></thead><tbody id="catalogRows"></tbody></table></div></div>
+</section>
+<section class="view" id="compareView"><div class="card"><h2 data-ar="مقارنة السيارات" data-fr="Comparaison des véhicules">مقارنة السيارات</h2><p class="hint" data-ar="أضف سيارتين أو أكثر من الحاسبة لمقارنة القيمة والضرائب والتكلفة الإجمالية." data-fr="Ajoutez au moins deux véhicules depuis le calculateur pour comparer prix, taxes et coût total.">أضف سيارتين أو أكثر من الحاسبة لمقارنة القيمة والضرائب والتكلفة الإجمالية.</p><div class="tablewrap"><table><thead><tr><th>Véhicule</th><th>CIF</th><th>Taxes</th><th>Coût total</th><th></th></tr></thead><tbody id="compareRows"></tbody></table></div><div class="actions"><button class="danger" id="clearCompare" data-ar="مسح المقارنة" data-fr="Vider la comparaison">مسح المقارنة</button></div></div></section>
+<section class="view" id="historyView"><div class="card"><h2 data-ar="سجل الحسابات المحفوظة" data-fr="Historique des simulations">سجل الحسابات المحفوظة</h2><p class="hint" data-ar="تُحفظ البيانات محلياً في هذا المتصفح على جهازك فقط." data-fr="Les données sont enregistrées localement dans ce navigateur uniquement.">تُحفظ البيانات محلياً في هذا المتصفح على جهازك فقط.</p><div id="historyRows" class="list"></div><div class="actions"><button class="danger" id="clearHistory" data-ar="حذف السجل" data-fr="Supprimer l'historique">حذف السجل</button></div></div></section>
+<section class="view" id="lawView"><div class="card"><h2 data-ar="القواعد القانونية والمراجع" data-fr="Règles juridiques et références">القواعد القانونية والمراجع</h2>
+ <div class="notice"><b data-ar="استيراد السيارات المستعملة أقل من 3 سنوات" data-fr="Véhicules d'occasion de moins de 3 ans">استيراد السيارات المستعملة أقل من 3 سنوات</b><p data-ar="تنص المادة 110 بصيغتها المعدلة على السماح للأفراد المقيمين باستيراد سيارة مستعملة أقل من 3 سنوات مرة كل 3 سنوات للاستعمال الشخصي وبالعملة الخاصة. التخفيض من مجموع الحقوق والضرائب: 80% للكهربائية، و50% للبنزين/الهجين حتى 1800 سم³، و20% للبنزين/الهجين فوق 1800 سم³. يجب التحقق من شروط GPL/GNC وأهلية المحرك والوثائق." data-fr="L'article 110 modifié autorise les particuliers résidents à importer un véhicule d'occasion de moins de 3 ans une fois tous les 3 ans, pour usage personnel et avec leurs devises. Réduction du total des droits et taxes : 80 % électrique, 50 % essence/hybride jusqu'à 1800 cm³, 20 % au-delà. Vérifier les exigences GPL/GNC, le moteur et les documents.">تنص المادة 110 بصيغتها المعدلة على السماح للأفراد المقيمين باستيراد سيارة مستعملة أقل من 3 سنوات مرة كل 3 سنوات للاستعمال الشخصي وبالعملة الخاصة. التخفيض من مجموع الحقوق والضرائب: 80% للكهربائية، و50% للبنزين/الهجين حتى 1800 سم³، و20% للبنزين/الهجين فوق 1800 سم³. يجب التحقق من شروط GPL/GNC وأهلية المحرك والوثائق.</p></div>
+ <div class="notice" style="margin-top:12px"><b data-ar="العودة النهائية وتغيير الإقامة" data-fr="Retour définitif / changement de résidence">العودة النهائية وتغيير الإقامة</b><p data-ar="قانون المالية 2026 عدّل أحكاماً تخص بعض العائدين نهائياً، ومنها سيارة كهربائية أو بنزين أو هجينة بسعة لا تتجاوز 1800 سم³، جديدة أو أقل من 5 سنوات، وفق شروط محددة. هذا نظام إعفاء منفصل ولا ينطبق تلقائياً على كل مستورد." data-fr="La loi de finances 2026 a modifié le régime de certains nationaux revenant définitivement : véhicule électrique, essence ou hybride jusqu'à 1800 cm³, neuf ou de moins de 5 ans, sous conditions. Ce régime distinct ne s'applique pas automatiquement à tout importateur.">قانون المالية 2026 عدّل أحكاماً تخص بعض العائدين نهائياً، ومنها سيارة كهربائية أو بنزين أو هجينة بسعة لا تتجاوز 1800 سم³، جديدة أو أقل من 5 سنوات، وفق شروط محددة. هذا نظام إعفاء منفصل ولا ينطبق تلقائياً على كل مستورد.</p></div>
+ <div class="notice" style="margin-top:12px"><b data-ar="الرسوم ليست نسبة ثابتة" data-fr="Les droits ne sont pas un taux unique">الرسوم ليست نسبة ثابتة</b><p data-ar="حقوق الجمارك تعتمد على الرمز التعريفي الكامل ذي 10 أرقام، والمنشأ والاتفاقيات التجارية. كما أن TIC قد تتغير حسب التصنيف. لذلك لا تعتمد نسبة افتراضية دون مراجعة التعريفة." data-fr="Les droits dépendent du code tarifaire complet à 10 chiffres, de l'origine et des accords commerciaux. La TIC dépend aussi du classement. Ne retenez aucun taux par défaut sans vérifier le tarif.">حقوق الجمارك تعتمد على الرمز التعريفي الكامل ذي 10 أرقام، والمنشأ والاتفاقيات التجارية. كما أن TIC قد تتغير حسب التصنيف. لذلك لا تعتمد نسبة افتراضية دون مراجعة التعريفة.</p></div>
+ <div class="source"><p><a href="https://www.bank-of-algeria.dz/taux-de-change-journalier/" target="_blank" rel="noopener">بنك الجزائر — أسعار الصرف اليومية / Banque d'Algérie — cours journaliers</a></p><p><a href="https://alces.douane.gov.dz/" target="_blank" rel="noopener">ALCES — منصة الجمارك الجزائرية / simulateur</a></p><p><a href="https://www.joradp.dz/" target="_blank" rel="noopener">الجريدة الرسمية الجزائرية (JORADP)</a></p><p><a href="https://www.douane.gov.dz/" target="_blank" rel="noopener">المديرية العامة للجمارك الجزائرية</a></p><p><a href="https://www.a-tla.org/sites/default/files/2026-05/Algeria%20-%20Code%20des%20Taxes%20sur%20le%20Chiffre%20d%27Affaires%20%28taxe%20sur%20la%20valeur%20ajout%C3%A9e%20et%20la%20taxe%20int%C3%A9rieure%20de%20consommation%29%202026%20C.pdf" target="_blank" rel="noopener">Code des taxes sur le chiffre d'affaires 2026 — Article 109 / Article 110</a></p></div>
+ <p class="hint" data-ar="المعلومات القانونية للتوجيه وليست استشارة جمركية. يجب مراجعة النص الرسمي النافذ والملف الفردي لدى الجمارك قبل الشراء أو الشحن." data-fr="Informations générales, non un avis douanier. Vérifiez le texte officiel en vigueur et votre dossier auprès des Douanes avant achat ou expédition.">المعلومات القانونية للتوجيه وليست استشارة جمركية. يجب مراجعة النص الرسمي النافذ والملف الفردي لدى الجمارك قبل الشراء أو الشحن.</p>
+</div></section>
+</main>
+<footer class="wrap foot">EURO CARS CALCUL — <span data-ar="نسخة مستقلة تقديرية. أسعار الصرف المرجعية مؤرخة وليست حية، والتعريفة تُراجع عبر موقع الجمارك الرسمي. لا تُعد هذه النتيجة تصفية رسمية." data-fr="Version indépendante indicative. Les cours de référence sont datés et non actualisés en direct ; le tarif doit être vérifié sur le site officiel des Douanes. Résultat non officiel.">نسخة مستقلة تقديرية. أسعار الصرف المرجعية مؤرخة وليست حية، والتعريفة تُراجع عبر موقع الجمارك الرسمي. لا تُعد هذه النتيجة تصفية رسمية.</span></footer>
+<script>
+const $=id=>document.getElementById(id);let lang='ar',lastResult=null;
+const catalog=[
+['Geely','Coolray','1.5T essence',1498,'petrol'],['Geely','Emgrand','1.5 essence',1498,'petrol'],['Geely','GX3 Pro','1.5 essence',1498,'petrol'],['Geely','Azkarra','1.5T essence',1477,'petrol'],
+['Fiat','500','1.0 Hybrid',999,'hybrid'],['Fiat','Tipo','1.6 diesel',1598,'diesel'],['Fiat','Doblo','1.6 diesel',1598,'diesel'],['Fiat','Panda','1.2 essence',1242,'petrol'],
+['Hyundai','i10','1.2 essence',1197,'petrol'],['Hyundai','i20','1.4 essence',1368,'petrol'],['Hyundai','Accent','1.6 essence',1591,'petrol'],['Hyundai','Tucson','1.6 T-GDi',1598,'petrol'],
+['Kia','Picanto','1.2 essence',1197,'petrol'],['Kia','Rio','1.4 essence',1368,'petrol'],['Kia','Sportage','1.6 T-GDi',1598,'petrol'],
+['Toyota','Yaris','1.5 essence',1496,'petrol'],['Toyota','Corolla','1.6 essence',1598,'petrol'],['Toyota','Corolla Hybrid','1.8 Hybrid',1798,'hybrid'],['Toyota','RAV4','2.0 essence',1987,'petrol'],
+['Volkswagen','Polo','1.0 TSI',999,'petrol'],['Volkswagen','Golf','1.4 TSI',1395,'petrol'],['Volkswagen','Tiguan','1.5 TSI',1498,'petrol'],
+['Renault','Clio','1.0 TCe',999,'petrol'],['Renault','Symbol','1.6 essence',1598,'petrol'],['Dacia','Sandero','1.0 SCe',999,'petrol'],['Dacia','Duster','1.3 TCe',1332,'petrol'],
+['Peugeot','208','1.2 PureTech',1199,'petrol'],['Peugeot','301','1.6 essence',1587,'petrol'],['Citroën','C3','1.2 PureTech',1199,'petrol'],
+['Chery','Tiggo 2 Pro','1.5 essence',1498,'petrol'],['Chery','Tiggo 4 Pro','1.5 essence',1498,'petrol'],['Chery','Tiggo 7 Pro','1.5T essence',1498,'petrol'],
+['BYD','Dolphin','Electric',0,'electric'],['BYD','Atto 3','Electric',0,'electric'],['BYD','Seal','Electric',0,'electric']
+];
+const labels={petrol:['بنزين','Essence'],diesel:['ديزل','Diesel'],hybrid:['هجين','Hybride'],electric:['كهربائية','Électrique']};
+const defaults={ddRate:'15',ticRate:'0',solidRate:'2',vatRate:'19',otherRate:'0'};
+const officialRates={EUR:149.9577,USD:139.8989};
+function tr(ar,fr){return lang==='ar'?ar:fr}
+function num(id){return Math.max(0,Number($(id).value)||0)}
+function fmt(x){return Math.round(x).toLocaleString(lang==='ar'?'fr-DZ':'fr-FR')+' DA'}
+function setText(){document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';document.querySelectorAll('[data-ar]').forEach(e=>{if(e.dataset[lang]!==undefined)e.textContent=e.dataset[lang]});$('langBtn').textContent=lang==='ar'?'Français':'العربية';renderCatalog();renderHistory();renderCompare();calculate()}
+function showTab(id){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===id))}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));$('langBtn').onclick=()=>{lang=lang==='ar'?'fr':'ar';setText()};
+function populateMakes(){let makes=[...new Set(catalog.map(x=>x[0]))];['make','catalogMake'].forEach(id=>{let s=$(id);let first=s.options[0];s.innerHTML='';s.appendChild(first);makes.forEach(m=>{let o=document.createElement('option');o.value=m;o.textContent=m;s.appendChild(o)})})}
+function updateModels(){let make=$('make').value;let models=catalog.filter(x=>!make||x[0]===make);$('model').innerHTML='<option value="">—</option>'+models.map(x=>`<option value="${catalog.indexOf(x)}">${x[1]}</option>`).join('')}
+$('make').onchange=updateModels;
+$('model').onchange=()=>{let x=catalog[Number($('model').value)];if(!x)return;$('make').value=x[0];$('fuel').value=x[4];$('cc').value=x[3];$('version').value=x[2];calculate()};
+function renderCatalog(){let q=$('catalogSearch').value.toLowerCase(),m=$('catalogMake').value;let rows=catalog.filter(x=>(!m||x[0]===m)&&x.join(' ').toLowerCase().includes(q));$('catalogRows').innerHTML=rows.map(x=>`<tr><td>${x[0]}</td><td>${x[1]}</td><td>${x[2]}</td><td>${x[3]||'—'}</td><td><button class="secondary" data-pick="${catalog.indexOf(x)}">${tr('اختيار','Choisir')}</button></td></tr>`).join('');document.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{let x=catalog[+b.dataset.pick];$('make').value=x[0];updateModels();$('model').value=String(catalog.indexOf(x));$('model').dispatchEvent(new Event('change'));showTab('calcView')})}
+$('catalogSearch').oninput=renderCatalog;$('catalogMake').onchange=renderCatalog;
+function calcData(){
+ const cond=$('condition').value,fuel=$('fuel').value,year=num('year'),age=2026-year,regime=$('regime').value;
+ const fxEUR=num('fxEUR'),fxUSD=num('fxUSD'),price=num('price'),freight=num('freight'),insurance=num('insurance');
+ const rateFor=currency=>currency==='DZD'?1:(currency==='EUR'?fxEUR:fxUSD);
+ const priceFX=rateFor($('currency').value),costFX=rateFor($('costCurrency').value);
+ const priceDzd=price*priceFX,costDzd=(freight+insurance)*costFX,cif=priceDzd+costDzd;
+ const resident=$('resident').value==='resident',personal=$('personal').checked,elapsed=num('lastBenefit')>=3,lpg=$('lpg').checked;
+ let eligible=true,discount=0,warnings=[];
+ if(regime==='under3'){
+  eligible=cond==='used'&&age>=0&&age<3&&resident&&personal&&elapsed;
+  if(!eligible)warnings.push(tr('نظام أقل من 3 سنوات: يلزم مستعمل أقل من 3 سنوات، فرد مقيم، استعمال شخصي، عملة خاصة، واحترام مدة 3 سنوات.','Régime < 3 ans : véhicule d’occasion de moins de 3 ans, particulier résident, usage personnel, devises propres et délai de 3 ans requis.'));
+  if(cond==='used'&&!lpg)warnings.push(tr('تحقق من شرط تجهيز السيارة GPL/GNC أو قابليتها للتحويل.','Vérifiez l’exigence GPL/GNC ou l’adaptabilité du véhicule.'));
+  if(eligible){if(fuel==='electric')discount=80;else if(fuel==='petrol'||fuel==='hybrid')discount=num('cc')<=1800?50:20;else warnings.push(tr('لم أطبق تخفيضاً على الديزل: يلزم تأكيد المعاملة القانونية الخاصة بهذه النسخة لدى الجمارك.','Aucune réduction diesel appliquée : confirmer le traitement légal exact auprès des Douanes.'))}
+ }
+ if(regime==='return5'){
+  eligible=false;
+  warnings.push(tr('نظام العودة النهائية: قانون المالية 2026 ينص على شروط إعفاء خاصة لبعض العائدين نهائياً. هذه النسخة لا تحسب الإعفاء ولا تعتمد الأهلية تلقائياً؛ راجع الجمارك لتدقيق الإقامة والوثائق وحدود القيمة ونوع المركبة.','Retour définitif : la loi de finances 2026 prévoit une exonération sous conditions pour certains bénéficiaires. Cette version ne calcule pas cette exonération et ne valide pas automatiquement l’éligibilité ; vérifiez résidence, justificatifs, valeur et type de véhicule auprès des Douanes.'));
+ }
+ if(cond==='used'&&regime==='ordinary')warnings.push(tr('استيراد المستعمل يخضع لشروط خاصة؛ اختر نظام أقل من 3 سنوات إذا كنت تستوفي شروط المادة 110.','L’importation d’occasion est soumise à un régime spécifique ; sélectionnez le régime < 3 ans si vous remplissez les conditions de l’article 110.'));
+ const ddRate=num('ddRate'),ticRate=num('ticRate'),solidRate=num('solidRate'),vatRate=num('vatRate'),otherRate=num('otherRate');
+ let dd=cif*ddRate/100,tic=cif*ticRate/100,solid=cif*solidRate/100,other=cif*otherRate/100;
+ let vat=(cif+dd+tic+solid+other)*vatRate/100;
+ const factor=eligible?1-discount/100:1;dd*=factor;tic*=factor;solid*=factor;other*=factor;vat*=factor;
+ const taxes=dd+tic+solid+other+vat,extras=num('port')+num('broker')+num('registration')+num('misc'),grand=cif+taxes+extras;
+ return {make:$('make').value,model:$('model').selectedOptions[0]?.textContent||'',version:$('version').value,cond,fuel,cc:num('cc'),year,priceDzd,costDzd,cif,dd,tic,solid,other,vat,taxes,extras,grand,discount,eligible,warnings,fx:priceFX,fxEUR,fxUSD,costFX,hs:$('hs').value};
+}
+function calculate(){let d=calcData();lastResult=d;[['taxTotal',d.taxes],['cif',d.cif],['dd',d.dd],['tic',d.tic],['solid',d.solid],['vat',d.vat],['other',d.other],['priceDzd',d.priceDzd],['costDzd',d.costDzd],['grand',d.grand]].forEach(([id,v])=>$(id).textContent=fmt(v));$('discount').textContent=d.discount+'%';
+let msg=d.warnings.length?d.warnings.join(' '):tr('تم الحساب وفق النسب التي أدخلتها. تحقق من التعريفة الرسمية والوثائق قبل الاعتماد.','Calcul effectué selon les taux saisis. Vérifiez le tarif officiel et les documents avant toute décision.');
+if(!$('price').value||!rateFor($('currency').value)||!rateFor($('costCurrency').value)||!$('cc').value)msg=tr('أكمل السعر وسعر الصرف وسعة المحرك.','Complétez le prix, les taux de change et la cylindrée.');
+$('eligibility').textContent=msg;$('eligibility').className=d.warnings.length?'warning':'ok';return d}
+document.querySelectorAll('input,select').forEach(el=>el.addEventListener('input',calculate));
+function snapshot(){return {...calcData(),stamp:new Date().toLocaleString(),name:[$('make').value,$('model').selectedOptions[0]?.textContent].filter(Boolean).join(' ')||$('version').value||'Vehicle'}}
+function getStore(k){try{return JSON.parse(localStorage.getItem(k)||'[]')}catch(e){return []}}function putStore(k,v){localStorage.setItem(k,JSON.stringify(v))}
+function renderHistory(){let a=getStore('dzHistory');$('historyRows').innerHTML=a.length?a.map((x,i)=>`<div class="saved"><div><strong>${x.name}</strong><small>${x.stamp} · ${fmt(x.grand)}</small></div><button class="danger" data-delhist="${i}">×</button></div>`).join(''):`<p class="hint">${tr('لا توجد حسابات محفوظة.','Aucune simulation enregistrée.')}</p>`;document.querySelectorAll('[data-delhist]').forEach(b=>b.onclick=()=>{let a=getStore('dzHistory');a.splice(+b.dataset.delhist,1);putStore('dzHistory',a);renderHistory()})}
+$('save').onclick=()=>{let a=getStore('dzHistory');a.unshift(snapshot());putStore('dzHistory',a.slice(0,50));renderHistory();alert(tr('تم حفظ الحساب على هذا الجهاز.','Simulation enregistrée sur cet appareil.'))};
+$('clearHistory').onclick=()=>{if(confirm(tr('حذف كل السجل؟','Supprimer tout l’historique ?'))){putStore('dzHistory',[]);renderHistory()}};
+function renderCompare(){let a=getStore('dzCompare');$('compareRows').innerHTML=a.length?a.map((x,i)=>`<tr><td>${x.name}</td><td>${fmt(x.cif)}</td><td>${fmt(x.taxes)}</td><td><b>${fmt(x.grand)}</b></td><td><button class="danger" data-delcomp="${i}">×</button></td></tr>`).join(''):`<tr><td colspan="5">${tr('لم تتم إضافة سيارات للمقارنة.','Aucun véhicule ajouté.')}</td></tr>`;document.querySelectorAll('[data-delcomp]').forEach(b=>b.onclick=()=>{let a=getStore('dzCompare');a.splice(+b.dataset.delcomp,1);putStore('dzCompare',a);renderCompare()})}
+$('compareAdd').onclick=()=>{let a=getStore('dzCompare');a.push(snapshot());putStore('dzCompare',a.slice(-5));renderCompare();alert(tr('أضيفت السيارة إلى المقارنة.','Véhicule ajouté à la comparaison.'))};
+$('clearCompare').onclick=()=>{putStore('dzCompare',[]);renderCompare()};
+$('print').onclick=()=>window.print();
+$('reset').onclick=()=>location.reload();
+$('defaults').onclick=()=>{Object.entries(defaults).forEach(([k,v])=>$(k).value=v);calculate()};
+$('fxDate').value='2026-12-23';$('entryDate').value=new Date().toISOString().slice(0,10);
+$('applyOfficialRate').onclick=()=>{const c=$('currency').value; if(!officialRates[c]){alert(tr('لا يوجد سعر مرجعي مدمج لهذه العملة. أدخل السعر يدوياً.','Aucun taux de référence intégré pour cette devise. Saisissez-le manuellement.'));return;} $('fx'+c).value=officialRates[c];$('fxDate').value='2026-12-23';$('fxSource').value='bank';$('fxStatus').textContent=tr('تم إدخال مرجع بنك الجزائر المنشور بتاريخ 23-12-2026. ليس سعراً حياً؛ تحقق من سعر يوم التصريح.','Référence de la Banque d’Algérie du 23-12-2026 renseignée. Ce n’est pas un taux en direct ; vérifiez le cours applicable.');calculate();};
+$('lookupTariff').onclick=()=>{const code=$('hs').value.replace(/\D/g,'');if(code.length!==10){alert(tr('أدخل رمزاً جمركياً كاملاً من 10 أرقام.','Saisissez un code tarifaire complet de 10 chiffres.'));return;}window.open('https://www.douane.gov.dz/spip.php?page=sous_position&sous_position='+encodeURIComponent(code),'_blank','noopener');};
+populateMakes();updateModels();renderCatalog();renderCompare();renderHistory();calculate();
+</script></body></html>
