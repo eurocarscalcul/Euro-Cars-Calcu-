@@ -219,11 +219,12 @@
     .rates-box-title { font-size: 0.8rem; font-weight: 800; color: var(--muted); margin-bottom: 12px; text-transform: uppercase; }
 
     .result-card { position: sticky; top: 86px; border-top: 4px solid var(--accent); }
-    .result-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; }
+    .result-head { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
     .result-head h2 { font-size: 1.15rem; font-weight: 800; color: var(--navy); }
     .vehicle-tag {
-      font-size: 0.8rem; font-weight: 700; background: var(--accent-soft);
-      color: var(--accent); border: 1px solid #fecaca; padding: 4px 11px; border-radius: 999px;
+      font-size: 0.78rem; font-weight: 700; background: var(--accent-soft);
+      color: var(--accent); border: 1px solid #fecaca; padding: 4px 11px; border-radius: 10px;
+      max-width: 100%; overflow-wrap: anywhere;
     }
 
     .total-box { background: linear-gradient(135deg, var(--navy), var(--navy-2)); color: #fff; border-radius: 14px; padding: 20px; margin-bottom: 18px; }
@@ -232,8 +233,8 @@
     .total-sub { font-size: 0.9rem; color: #fbbf24; font-weight: 700; margin-top: 4px; }
 
     .breakdown { list-style: none; display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
-    .breakdown li { display: flex; justify-content: space-between; align-items: center; font-size: 0.93rem; padding-bottom: 9px; border-bottom: 1px dashed var(--border); }
-    .breakdown li strong { font-weight: 700; color: var(--navy); }
+    .breakdown li { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 0.93rem; padding-bottom: 9px; border-bottom: 1px dashed var(--border); }
+    .breakdown li strong { font-weight: 700; color: var(--navy); text-align: end; }
     .breakdown li.highlight {
       background: var(--success-bg); border: 1px solid #bbf7d0; padding: 12px 14px;
       border-radius: 10px; color: var(--success); font-weight: 800; border-bottom: 1px solid #bbf7d0;
@@ -392,11 +393,7 @@
               <label for="rateOfficialUsd" data-i18n="lbl_rate_usd">Taux de change officiel (1 $ en DA)</label>
               <input type="number" id="rateOfficialUsd" value="136" min="1" step="0.5" />
             </div>
-            <div class="field">
-              <label for="shippingEur" data-i18n="lbl_ship">Fret / Transport (€)</label>
-              <input type="number" id="shippingEur" value="1200" min="0" step="50" />
-            </div>
-            <div class="field">
+            <div class="field full">
               <label for="feeEur" data-i18n="lbl_fee">Commission / Dossier (€)</label>
               <input type="number" id="feeEur" value="500" min="0" step="50" />
             </div>
@@ -421,7 +418,7 @@
           <li><span data-i18n="bd_rate">Taux appliqué</span><strong id="bdRate">40 %</strong></li>
           <li><span data-i18n="bd_duties">Droits de douane</span><strong id="bdDuties">0 DA</strong></li>
           <li><span data-i18n="bd_tvn">Taxe véhicule neuf (TVN)</span><strong id="bdTvn">0 DA</strong></li>
-          <li><span data-i18n="bd_ship_fee">Fret + Commission</span><strong id="bdShipFee">0 €</strong></li>
+          <li><span data-i18n="bd_fee_row">Commission / Dossier</span><strong id="bdFee">0 €</strong></li>
           <li class="highlight"><span data-i18n="bd_global">Total estimé (taux officiel)</span><strong id="bdGlobal">0 DA</strong></li>
         </ul>
 
@@ -651,7 +648,7 @@
         },
         "BYD": {
           "Song 1.5 ESS (1500cc, Autres pays)": { "currency": "USD", "neuf": 22000, "moins_1_an": 22000, "moins_2_ans": 19800, "moins_3_ans": 17800 },
-          "Song 1.5 HYB (1500cc, Autres pays)": { "currency": "USD", "neuf": 18500, "moins_1_an": 18500, "moins_2_ans": 16600, "moins_3_ans": 1500 },
+          "Song 1.5 HYB (1500cc, Autres pays)": { "currency": "USD", "neuf": 18500, "moins_1_an": 18500, "moins_2_ans": 16600, "moins_3_ans": 15000 },
           "Denza 1.5 HYB (1500cc, Autres pays)": { "currency": "USD", "neuf": 18900, "moins_1_an": 18900, "moins_2_ans": 17000, "moins_3_ans": 15300 },
           "Tang DM 1.5 HYB (1500cc, Autres pays)": { "currency": "USD", "neuf": 26000, "moins_1_an": 26000, "moins_2_ans": 23400, "moins_3_ans": 21060 }
         },
@@ -847,9 +844,9 @@
         argus_lbl: "Valeur Argus automatique (non modifiable)",
         lbl_age: "Âge / Année", age_new: "Neuf (2026)", age_y1: "Occasion < 1 an (-10%)", age_y2: "Occasion < 2 ans (-20%)", age_y3: "Occasion < 3 ans (-30%)",
         lbl_regime: "Régime de dédouanement", reg_aiv: "Normal (AIV)", reg_ccr: "Changement de résidence (CCR)", reg_moudj: "Licence moudjahid", reg_hand: "Licence handicapé (100 %)",
-        rates_title: "Taux officiel & frais de dossier", lbl_rate_off: "Taux de change officiel (1 € en DA)", lbl_rate_usd: "Taux de change officiel (1 $ en DA)", lbl_ship: "Fret / Transport (€)", lbl_fee: "Commission / Dossier (€)",
+        rates_title: "Taux officiel & frais de dossier", lbl_rate_off: "Taux de change officiel (1 € en DA)", lbl_rate_usd: "Taux de change officiel (1 $ en DA)", lbl_fee: "Commission / Dossier (€)",
         res_title: "Votre estimation", res_total_customs: "Droits de douane + TVN estimés",
-        bd_argus: "Valeur Argus retenue", bd_rate: "Taux appliqué", bd_duties: "Droits de douane", bd_tvn: "Taxe véhicule neuf (TVN)", bd_ship_fee: "Fret + Commission", bd_global: "Total estimé (taux officiel)",
+        bd_argus: "Valeur Argus retenue", bd_rate: "Taux appliqué", bd_duties: "Droits de douane", bd_tvn: "Taxe véhicule neuf (TVN)", bd_fee_row: "Commission / Dossier", bd_global: "Total estimé (taux officiel)",
         disclaimer: "Valeur Argus chargée depuis argus.json (avec secours local). Hors frais de transitaire, port et expertise en Algérie.",
         btn_wa: "Demander un devis sur WhatsApp", btn_copy: "Copier le devis", btn_print: "Imprimer / PDF",
         sec_trust: "Pourquoi choisir Euro Cars Export ?",
@@ -870,9 +867,9 @@
         argus_lbl: "قيمة Argus التلقائية (غير قابلة للتعديل)",
         lbl_age: "العمر / السنة", age_new: "جديدة (2026)", age_y1: "مستعملة < سنة (-10%)", age_y2: "مستعملة < سنتين (-20%)", age_y3: "مستعملة < 3 سنوات (-30%)",
         lbl_regime: "نظام الجمركة", reg_aiv: "النظام العادي (AIV)", reg_ccr: "تغيير الإقامة (CCR)", reg_moudj: "رخصة مجاهد", reg_hand: "رخصة ذوي الاحتياجات (100%)",
-        rates_title: "السعر الرسمي ومصاريف الملف", lbl_rate_off: "سعر الصرف الرسمي (1 € بالدينار)", lbl_rate_usd: "سعر الصرف الرسمي (1 $ بالدينار)", lbl_ship: "الشحن / النقل (€)", lbl_fee: "العمولة / الملف (€)",
+        rates_title: "السعر الرسمي ومصاريف الملف", lbl_rate_off: "سعر الصرف الرسمي (1 € بالدينار)", lbl_rate_usd: "سعر الصرف الرسمي (1 $ بالدينار)", lbl_fee: "العمولة / الملف (€)",
         res_title: "التقدير الخاص بك", res_total_customs: "حقوق الجمارك + TVN المقدرة",
-        bd_argus: "قيمة Argus المعتمدة", bd_rate: "النسبة المطبقة", bd_duties: "حقوق الجمارك", bd_tvn: "ضريبة المركبة الجديدة (TVN)", bd_ship_fee: "الشحن + العمولة", bd_global: "الإجمالي المقدر (بالسعر الرسمي)",
+        bd_argus: "قيمة Argus المعتمدة", bd_rate: "النسبة المطبقة", bd_duties: "حقوق الجمارك", bd_tvn: "ضريبة المركبة الجديدة (TVN)", bd_fee_row: "العمولة / الملف", bd_global: "الإجمالي المقدر (بالسعر الرسمي)",
         disclaimer: "قيمة Argus محمّلة من argus.json (مع نسخة احتياطية داخلية)، خارج أتعاب العبور والميناء والخبرة في الجزائر.",
         btn_wa: "اطلب عرض سعر عبر واتساب", btn_copy: "نسخ عرض السعر", btn_print: "طباعة / PDF",
         sec_trust: "لماذا تختار Euro Cars Export؟",
@@ -959,11 +956,10 @@
       const regime = el("regime").value;
       const rateEur = Math.max(1, Number(el("rateOfficial").value) || 149);
       const rateUsd = Math.max(1, Number(el("rateOfficialUsd").value) || 136);
-      const shipEur = Math.max(0, Number(el("shippingEur").value) || 0);
       const feeEur = Math.max(0, Number(el("feeEur").value) || 0);
 
       const entry = argusData.catalog?.[brand]?.[model];
-      const { value: argusEur, currency } = entry ? resolveEntryValue(entry, age) : { value: 18000, currency: "EUR" };
+      const { value: argusVal, currency } = entry ? resolveEntryValue(entry, age) : { value: 18000, currency: "EUR" };
       const symbol = currency === "USD" ? "$" : "€";
       const fxRate = currency === "USD" ? rateUsd : rateEur;
 
@@ -980,12 +976,12 @@
         dutyRate = 0.03;
       }
 
-      const dutiesDa = argusEur * fxRate * dutyRate;
+      const dutiesDa = argusVal * fxRate * dutyRate;
       const tvnDa = regime === "handicape" ? 0 : getTVN(fuel, cc, isNew, regime);
       const totalCustomsDa = dutiesDa + tvnDa;
-      const globalDa = ((argusEur + shipEur + feeEur) * fxRate) + totalCustomsDa;
+      const globalDa = (argusVal * fxRate) + (feeEur * rateEur) + totalCustomsDa;
 
-      el("argusAutoDisplay").textContent = `${fmt(argusEur)} ${symbol}`;
+      el("argusAutoDisplay").textContent = `${fmt(argusVal)} ${symbol}`;
       el("argusUpdateBadge").textContent = `${lang === "ar" ? "تحديث" : "MAJ"} : ${argusData.updatedAt || "2025"}`;
       el("vehicleTag").textContent = `${brand} ${model}`;
       el("pillOfficial").textContent = `${lang === "ar" ? "السعر الرسمي" : "Taux officiel"} : 1 € = ${rateEur} DA · 1 $ = ${rateUsd} DA`;
@@ -994,11 +990,11 @@
       const millions = (totalCustomsDa / 10000).toFixed(1).replace(".", ",");
       el("customsMillions").textContent = lang === "ar" ? `${millions} مليون سنتيم` : `${millions} millions de centimes`;
 
-      el("bdArgus").textContent = `${fmt(argusEur)} ${symbol}`;
+      el("bdArgus").textContent = `${fmt(argusVal)} ${symbol}`;
       el("bdRate").textContent = `${Math.round(dutyRate * 100)} %`;
       el("bdDuties").textContent = `${fmt(dutiesDa)} DA`;
       el("bdTvn").textContent = `${fmt(tvnDa)} DA`;
-      el("bdShipFee").textContent = `${fmt(shipEur + feeEur)} ${symbol}`;
+      el("bdFee").textContent = `${fmt(feeEur)} €`;
       el("bdGlobal").textContent = `${fmt(globalDa)} DA`;
     }
 
@@ -1019,6 +1015,7 @@
         `Véhicule : ${el("vehicleTag").textContent}\n` +
         `Régime : ${el("regime").selectedOptions[0].textContent}\n` +
         `Argus auto : ${el("bdArgus").textContent}\n` +
+        `Commission / Dossier : ${el("bdFee").textContent}\n` +
         `Douane + TVN : ${el("customsTotalDa").textContent} (${el("customsMillions").textContent})\n` +
         `Total estimé : ${el("bdGlobal").textContent}`;
     }
@@ -1036,7 +1033,7 @@
     }
 
     el("brand").addEventListener("change", populateModels);
-    ["model", "fuel", "cc", "age", "regime", "rateOfficial", "rateOfficialUsd", "shippingEur", "feeEur"]
+    ["model", "fuel", "cc", "age", "regime", "rateOfficial", "rateOfficialUsd", "feeEur"]
       .forEach((id) => el(id).addEventListener("input", calculate));
     el("langToggle").addEventListener("click", () => applyLang(lang === "fr" ? "ar" : "fr"));
     el("btnWhatsapp").addEventListener("click", () => {
