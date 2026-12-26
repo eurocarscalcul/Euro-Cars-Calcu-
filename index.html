@@ -201,18 +201,6 @@
     }
     .argus-auto-label { font-size: 0.82rem; font-weight: 700; color: var(--muted); }
     .argus-auto-value { font-size: 1.35rem; font-weight: 800; color: var(--navy); }
-    .argus-meta {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: var(--success-bg);
-      color: var(--success);
-      border: 1px solid #bbf7d0;
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 0.78rem;
-      font-weight: 700;
-    }
 
     .divider { height: 1px; background: var(--border); margin: 22px 0; }
     .rates-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-top: 8px; }
@@ -381,7 +369,6 @@
               <div class="argus-auto-label" data-i18n="argus_lbl">Valeur Argus automatique (non modifiable)</div>
               <div class="argus-auto-value" id="argusAutoDisplay">19 500 €</div>
             </div>
-            <span class="argus-meta" id="argusUpdateBadge">MAJ : 2025</span>
           </div>
         </div>
 
@@ -1078,7 +1065,6 @@
       const dutiesDa = argusVal * fxRate * dutyRate;
 
       el("argusAutoDisplay").textContent = `${fmt(argusVal)} ${symbol}`;
-      el("argusUpdateBadge").textContent = `${lang === "ar" ? "تحديث" : "MAJ"} : ${argusData.updatedAt || "2025"}`;
       el("vehicleTag").textContent = `${brand} ${model}`;
       el("pillOfficial").textContent = `${lang === "ar" ? "السعر الرسمي" : "Taux officiel"} : 1 € = ${fmtDecimal(rateEur, 2)} DA · 1 $ = ${fmtDecimal(rateUsd, 2)} DA`;
 
