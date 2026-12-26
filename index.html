@@ -249,11 +249,6 @@
     .breakdown { list-style: none; display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
     .breakdown li { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 0.93rem; padding-bottom: 9px; border-bottom: 1px dashed var(--border); }
     .breakdown li strong { font-weight: 700; color: var(--navy); text-align: end; }
-    .breakdown li.highlight {
-      background: var(--success-bg); border: 1px solid #bbf7d0; padding: 12px 14px;
-      border-radius: 10px; color: var(--success); font-weight: 800; border-bottom: 1px solid #bbf7d0;
-    }
-    .breakdown li.highlight strong { color: var(--success); font-size: 1.02rem; }
 
     .disclaimer { font-size: 0.79rem; color: var(--muted); background: #f8fafc; border: 1px solid var(--border); padding: 11px 13px; border-radius: 10px; margin-bottom: 16px; }
     .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -424,7 +419,7 @@
         </div>
 
         <div class="total-box">
-          <div class="total-label" data-i18n="res_total_customs">Droits de douane + TVN estimés</div>
+          <div class="total-label" data-i18n="res_total_customs">Droits de douane estimés</div>
           <div class="total-da" id="customsTotalDa">0 DA</div>
           <div class="total-sub" id="customsMillions">0,0 millions de centimes</div>
         </div>
@@ -433,8 +428,6 @@
           <li><span data-i18n="bd_argus">Valeur Argus retenue</span><strong id="bdArgus">0 €</strong></li>
           <li><span data-i18n="bd_rate">Taux appliqué</span><strong id="bdRate">40 %</strong></li>
           <li><span data-i18n="bd_duties">Droits de douane</span><strong id="bdDuties">0 DA</strong></li>
-          <li><span data-i18n="bd_tvn">Taxe véhicule neuf (TVN)</span><strong id="bdTvn">0 DA</strong></li>
-          <li class="highlight"><span data-i18n="bd_global">Total estimé (taux officiel)</span><strong id="bdGlobal">0 DA</strong></li>
         </ul>
 
         <div class="disclaimer" data-i18n="disclaimer">
@@ -862,8 +855,8 @@
         lbl_regime: "Régime de dédouanement", reg_aiv: "Normal (AIV)", reg_ccr: "Changement de résidence (CCR)", reg_moudj: "Licence moudjahid", reg_hand: "Licence handicapé (100 %)",
         rates_title: "Taux officiel", btn_refresh_rates: "Actualiser",
         lbl_rate_off: "Taux de change officiel (1 € en DA)", lbl_rate_usd: "Taux de change officiel (1 $ en DA)",
-        res_title: "Votre estimation", res_total_customs: "Droits de douane + TVN estimés",
-        bd_argus: "Valeur Argus retenue", bd_rate: "Taux appliqué", bd_duties: "Droits de douane", bd_tvn: "Taxe véhicule neuf (TVN)", bd_global: "Total estimé (taux officiel)",
+        res_title: "Votre estimation", res_total_customs: "Droits de douane estimés",
+        bd_argus: "Valeur Argus retenue", bd_rate: "Taux appliqué", bd_duties: "Droits de douane",
         disclaimer: "Valeur Argus chargée depuis argus.json (avec secours local). Hors frais de transitaire, port et expertise en Algérie.",
         btn_wa: "Demander un devis sur WhatsApp", btn_copy: "Copier le devis", btn_print: "Imprimer / PDF",
         sec_trust: "Pourquoi choisir Euro Cars Export ?",
@@ -886,8 +879,8 @@
         lbl_regime: "نظام الجمركة", reg_aiv: "النظام العادي (AIV)", reg_ccr: "تغيير الإقامة (CCR)", reg_moudj: "رخصة مجاهد", reg_hand: "رخصة ذوي الاحتياجات (100%)",
         rates_title: "السعر الرسمي", btn_refresh_rates: "تحديث",
         lbl_rate_off: "سعر الصرف الرسمي (1 € بالدينار)", lbl_rate_usd: "سعر الصرف الرسمي (1 $ بالدينار)",
-        res_title: "التقدير الخاص بك", res_total_customs: "حقوق الجمارك + TVN المقدرة",
-        bd_argus: "قيمة Argus المعتمدة", bd_rate: "النسبة المطبقة", bd_duties: "حقوق الجمارك", bd_tvn: "ضريبة المركبة الجديدة (TVN)", bd_global: "الإجمالي المقدر (بالسعر الرسمي)",
+        res_title: "التقدير الخاص بك", res_total_customs: "حقوق الجمارك المقدرة",
+        bd_argus: "قيمة Argus المعتمدة", bd_rate: "النسبة المطبقة", bd_duties: "حقوق الجمارك",
         disclaimer: "قيمة Argus محمّلة من argus.json (مع نسخة احتياطية داخلية)، خارج أتعاب العبور والميناء والخبرة في الجزائر.",
         btn_wa: "اطلب عرض سعر عبر واتساب", btn_copy: "نسخ عرض السعر", btn_print: "طباعة / PDF",
         sec_trust: "لماذا تختار Euro Cars Export؟",
@@ -931,23 +924,6 @@
       const key = keyMap[age] || "neuf";
       const val = entry[key] ?? entry.neuf ?? 0;
       return { value: Number(val) || 0, currency: entry.currency || "EUR" };
-    }
-
-    function getTVN(fuel, cc, isNew, regime) {
-      if (!isNew || regime === "ccr" || regime === "moudjahid") return 0;
-      if (fuel === "essence") {
-        if (cc <= 800) return 100000;
-        if (cc <= 1600) return 150000;
-        if (cc <= 1800) return 250000;
-        if (cc <= 2000) return 450000;
-        if (cc <= 2500) return 1200000;
-        return 1600000;
-      }
-      if (cc <= 1200) return 100000;
-      if (cc <= 1600) return 250000;
-      if (cc <= 2000) return 400000;
-      if (cc <= 2500) return 1500000;
-      return 2500000;
     }
 
     function populateBrands() {
@@ -1011,30 +987,24 @@
       }
 
       const dutiesDa = argusVal * fxRate * dutyRate;
-      const tvnDa = regime === "handicape" ? 0 : getTVN(fuel, cc, isNew, regime);
-      const totalCustomsDa = dutiesDa + tvnDa;
-      const globalDa = (argusVal * fxRate) + totalCustomsDa;
 
       el("argusAutoDisplay").textContent = `${fmt(argusVal)} ${symbol}`;
       el("argusUpdateBadge").textContent = `${lang === "ar" ? "تحديث" : "MAJ"} : ${argusData.updatedAt || "2025"}`;
       el("vehicleTag").textContent = `${brand} ${model}`;
       el("pillOfficial").textContent = `${lang === "ar" ? "السعر الرسمي" : "Taux officiel"} : 1 € = ${fmtDecimal(rateEur, 2)} DA · 1 $ = ${fmtDecimal(rateUsd, 2)} DA`;
 
-      el("customsTotalDa").textContent = `${fmt(totalCustomsDa)} DA`;
-      const millions = (totalCustomsDa / 10000).toFixed(1).replace(".", ",");
+      el("customsTotalDa").textContent = `${fmt(dutiesDa)} DA`;
+      const millions = (dutiesDa / 10000).toFixed(1).replace(".", ",");
       el("customsMillions").textContent = lang === "ar" ? `${millions} مليون سنتيم` : `${millions} millions de centimes`;
 
       el("bdArgus").textContent = `${fmt(argusVal)} ${symbol}`;
       el("bdRate").textContent = `${Math.round(dutyRate * 100)} %`;
       el("bdDuties").textContent = `${fmt(dutiesDa)} DA`;
-      el("bdTvn").textContent = `${fmt(tvnDa)} DA`;
-      el("bdGlobal").textContent = `${fmt(globalDa)} DA`;
     }
 
     async function fetchLiveRates(force = false) {
       if (isManualRateOverride && !force) return;
 
-      // 1) أولوية لملف rates.json داخل المستودع (مثلاً محدّث آلياً بـ GitHub Actions من البنك المركزي)
       try {
         const repoRes = await fetch("./rates.json", { cache: "no-store" });
         if (repoRes.ok) {
@@ -1049,7 +1019,6 @@
         }
       } catch (_) {}
 
-      // 2) مصدر احتياطي عام في حال عدم توفر rates.json
       try {
         const apiRes = await fetch("https://open.er-api.com/v6/latest/DZD", { cache: "no-store" });
         if (!apiRes.ok) return;
@@ -1083,8 +1052,7 @@
         `Régime : ${el("regime").selectedOptions[0].textContent}\n` +
         `Taux : 1€ = ${el("rateOfficial").value} DA · 1$ = ${el("rateOfficialUsd").value} DA\n` +
         `Argus auto : ${el("bdArgus").textContent}\n` +
-        `Douane + TVN : ${el("customsTotalDa").textContent} (${el("customsMillions").textContent})\n` +
-        `Total estimé : ${el("bdGlobal").textContent}`;
+        `Droits de douane : ${el("customsTotalDa").textContent} (${el("customsMillions").textContent})`;
     }
 
     function applyLang(nextLang) {
