@@ -251,6 +251,37 @@
     .breakdown li:last-child { border-bottom: none; padding-bottom: 0; }
     .breakdown li strong { font-weight: 700; color: var(--navy); text-align: end; }
 
+    .tvn-card {
+      margin-top: 40px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow);
+    }
+    .tvn-title { font-size: 1.2rem; font-weight: 800; color: var(--navy); margin-bottom: 6px; }
+    .tvn-sub { font-size: 0.92rem; color: var(--muted); margin-bottom: 20px; }
+    .tvn-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 28px; align-items: start; }
+    @media (max-width: 820px) { .tvn-grid { grid-template-columns: 1fr; gap: 16px; } }
+    .tvn-table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+    .tvn-table th {
+      text-align: start;
+      font-weight: 700;
+      color: var(--navy);
+      padding: 10px 6px;
+      border-bottom: 1px solid var(--border);
+    }
+    .tvn-table th:last-child, .tvn-table td:last-child { text-align: end; }
+    .tvn-table td {
+      padding: 11px 6px;
+      border-bottom: 1px solid var(--border);
+      color: #334155;
+    }
+    .tvn-table td:last-child { font-weight: 700; color: var(--navy); white-space: nowrap; }
+    .tvn-table tr:last-child td { border-bottom: none; }
+    .tvn-note { margin-top: 16px; font-size: 0.88rem; color: var(--muted); font-weight: 600; }
+
     .section-title { font-size: 1.35rem; font-weight: 800; color: var(--navy); margin: 44px 0 18px; }
     .trust-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
     @media (max-width: 820px) { .trust-grid { grid-template-columns: 1fr; } }
@@ -422,6 +453,48 @@
         </ul>
       </aside>
     </div>
+
+    <section class="tvn-card" aria-labelledby="tvnTitle">
+      <h2 class="tvn-title" id="tvnTitle" data-i18n="tvn_title">Taxe véhicule neuf (TVN)</h2>
+      <p class="tvn-sub" data-i18n="tvn_sub">Due sur les véhicules neufs, selon l'énergie et la cylindrée (le diesel n'est accepté qu'en neuf).</p>
+
+      <div class="tvn-grid">
+        <table class="tvn-table">
+          <thead>
+            <tr>
+              <th data-i18n="tvn_ess_col">Cylindrée (essence)</th>
+              <th>TVN</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td data-i18n="tvn_ess_1">Jusqu'à 800 cm³</td><td>100 000 DA</td></tr>
+            <tr><td data-i18n="tvn_ess_2">De 800 à 1600 cm³</td><td>150 000 DA</td></tr>
+            <tr><td data-i18n="tvn_ess_3">De 1600 à 1800 cm³</td><td>250 000 DA</td></tr>
+            <tr><td data-i18n="tvn_ess_4">De 1800 à 2 000 cm³</td><td>450 000 DA</td></tr>
+            <tr><td data-i18n="tvn_ess_5">De 2 000 à 2 500 cm³</td><td>1 200 000 DA</td></tr>
+            <tr><td data-i18n="tvn_ess_6">Plus de 2 500 cm³</td><td>1 600 000 DA</td></tr>
+          </tbody>
+        </table>
+
+        <table class="tvn-table">
+          <thead>
+            <tr>
+              <th data-i18n="tvn_die_col">Cylindrée (diesel)</th>
+              <th>TVN</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td data-i18n="tvn_die_1">Jusqu'à 1200 cm³</td><td>100 000 DA</td></tr>
+            <tr><td data-i18n="tvn_die_2">De 1200 à 1600 cm³</td><td>250 000 DA</td></tr>
+            <tr><td data-i18n="tvn_die_3">De 1600 à 2 000 cm³</td><td>400 000 DA</td></tr>
+            <tr><td data-i18n="tvn_die_4">De 2 000 à 2 500 cm³</td><td>1 500 000 DA</td></tr>
+            <tr><td data-i18n="tvn_die_5">Plus de 2 500 cm³</td><td>2 500 000 DA</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p class="tvn-note" data-i18n="tvn_note">Hors frais de transitaire et d'expertise en Algérie.</p>
+    </section>
 
     <section>
       <h2 class="section-title" data-i18n="sec_trust">Pourquoi choisir Euro Cars Export ?</h2>
@@ -839,6 +912,15 @@
         lbl_rate_off: "Taux de change officiel (1 € en DA)", lbl_rate_usd: "Taux de change officiel (1 $ en DA)",
         res_title: "Votre estimation", res_total_customs: "Droits de douane estimés",
         bd_argus: "Valeur Argus retenue", bd_rate: "Taux appliqué", bd_duties: "Droits de douane",
+        tvn_title: "Taxe véhicule neuf (TVN)",
+        tvn_sub: "Due sur les véhicules neufs, selon l'énergie et la cylindrée (le diesel n'est accepté qu'en neuf).",
+        tvn_ess_col: "Cylindrée (essence)",
+        tvn_ess_1: "Jusqu'à 800 cm³", tvn_ess_2: "De 800 à 1600 cm³", tvn_ess_3: "De 1600 à 1800 cm³",
+        tvn_ess_4: "De 1800 à 2 000 cm³", tvn_ess_5: "De 2 000 à 2 500 cm³", tvn_ess_6: "Plus de 2 500 cm³",
+        tvn_die_col: "Cylindrée (diesel)",
+        tvn_die_1: "Jusqu'à 1200 cm³", tvn_die_2: "De 1200 à 1600 cm³", tvn_die_3: "De 1600 à 2 000 cm³",
+        tvn_die_4: "De 2 000 à 2 500 cm³", tvn_die_5: "Plus de 2 500 cm³",
+        tvn_note: "Hors frais de transitaire et d'expertise en Algérie.",
         sec_trust: "Pourquoi choisir Euro Cars Export ?",
         tr1_t: "Grille Argus sans manipulation", tr1_p: "La valeur de référence s'affiche automatiquement selon le modèle choisi pour garantir une base claire.",
         tr2_t: "Accompagnement de A à Z", tr2_p: "Sélection du véhicule, suivi d'expédition et préparation des documents jusqu'à la livraison.",
@@ -861,6 +943,15 @@
         lbl_rate_off: "سعر الصرف الرسمي (1 € بالدينار)", lbl_rate_usd: "سعر الصرف الرسمي (1 $ بالدينار)",
         res_title: "التقدير الخاص بك", res_total_customs: "حقوق الجمارك المقدرة",
         bd_argus: "قيمة Argus المعتمدة", bd_rate: "النسبة المطبقة", bd_duties: "حقوق الجمارك",
+        tvn_title: "ضريبة المركبة الجديدة (TVN)",
+        tvn_sub: "تُستحق على المركبات الجديدة حسب نوع الوقود وسعة المحرك (الديزل مقبول فقط كجديد).",
+        tvn_ess_col: "سعة المحرك (بنزين)",
+        tvn_ess_1: "حتى 800 cm³", tvn_ess_2: "من 800 إلى 1600 cm³", tvn_ess_3: "من 1600 إلى 1800 cm³",
+        tvn_ess_4: "من 1800 إلى 2000 cm³", tvn_ess_5: "من 2000 إلى 2500 cm³", tvn_ess_6: "أكثر من 2500 cm³",
+        tvn_die_col: "سعة المحرك (ديزل)",
+        tvn_die_1: "حتى 1200 cm³", tvn_die_2: "من 1200 إلى 1600 cm³", tvn_die_3: "من 1600 إلى 2000 cm³",
+        tvn_die_4: "من 2000 إلى 2500 cm³", tvn_die_5: "أكثر من 2500 cm³",
+        tvn_note: "باستثناء أتعاب العبور والخبرة في الجزائر.",
         sec_trust: "لماذا تختار Euro Cars Export؟",
         tr1_t: "جدول Argus بدون تدخل", tr1_p: "تظهر القيمة المرجعية تلقائياً حسب الموديل لضمان وضوح التسعير أمام الزبون.",
         tr2_t: "مرافقة من البداية إلى التسليم", tr2_p: "اختيار المركبة، متابعة الشحن وتجهيز الملف حتى الاستلام.",
