@@ -246,19 +246,10 @@
     .total-da { font-size: 2rem; font-weight: 800; line-height: 1.2; }
     .total-sub { font-size: 0.9rem; color: #fbbf24; font-weight: 700; margin-top: 4px; }
 
-    .breakdown { list-style: none; display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
+    .breakdown { list-style: none; display: flex; flex-direction: column; gap: 10px; }
     .breakdown li { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 0.93rem; padding-bottom: 9px; border-bottom: 1px dashed var(--border); }
+    .breakdown li:last-child { border-bottom: none; padding-bottom: 0; }
     .breakdown li strong { font-weight: 700; color: var(--navy); text-align: end; }
-
-    .disclaimer { font-size: 0.79rem; color: var(--muted); background: #f8fafc; border: 1px solid var(--border); padding: 11px 13px; border-radius: 10px; margin-bottom: 16px; }
-    .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .btn {
-      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-      padding: 12px 14px; border-radius: 11px; font-weight: 700; font-size: 0.92rem;
-      font-family: inherit; cursor: pointer; border: none;
-    }
-    .btn-primary { background: #16a34a; color: #fff; grid-column: 1 / -1; font-size: 0.96rem; }
-    .btn-secondary { background: var(--surface-alt); color: var(--navy); border: 1px solid var(--border); }
 
     .section-title { font-size: 1.35rem; font-weight: 800; color: var(--navy); margin: 44px 0 18px; }
     .trust-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
@@ -429,16 +420,6 @@
           <li><span data-i18n="bd_rate">Taux appliqué</span><strong id="bdRate">40 %</strong></li>
           <li><span data-i18n="bd_duties">Droits de douane</span><strong id="bdDuties">0 DA</strong></li>
         </ul>
-
-        <div class="disclaimer" data-i18n="disclaimer">
-          Valeur Argus chargée depuis argus.json (avec secours local). Hors frais de transitaire, port et expertise en Algérie.
-        </div>
-
-        <div class="actions">
-          <button class="btn btn-primary" id="btnWhatsapp" type="button" data-i18n="btn_wa">Demander un devis sur WhatsApp</button>
-          <button class="btn btn-secondary" id="btnCopy" type="button" data-i18n="btn_copy">Copier le devis</button>
-          <button class="btn btn-secondary" onclick="window.print()" type="button" data-i18n="btn_print">Imprimer / PDF</button>
-        </div>
       </aside>
     </div>
 
@@ -857,8 +838,6 @@
         lbl_rate_off: "Taux de change officiel (1 € en DA)", lbl_rate_usd: "Taux de change officiel (1 $ en DA)",
         res_title: "Votre estimation", res_total_customs: "Droits de douane estimés",
         bd_argus: "Valeur Argus retenue", bd_rate: "Taux appliqué", bd_duties: "Droits de douane",
-        disclaimer: "Valeur Argus chargée depuis argus.json (avec secours local). Hors frais de transitaire, port et expertise en Algérie.",
-        btn_wa: "Demander un devis sur WhatsApp", btn_copy: "Copier le devis", btn_print: "Imprimer / PDF",
         sec_trust: "Pourquoi choisir Euro Cars Export ?",
         tr1_t: "Grille Argus sans manipulation", tr1_p: "La valeur de référence s'affiche automatiquement selon le modèle choisi pour garantir une base claire.",
         tr2_t: "Accompagnement de A à Z", tr2_p: "Sélection du véhicule, suivi d'expédition et préparation des documents jusqu'à la livraison.",
@@ -881,8 +860,6 @@
         lbl_rate_off: "سعر الصرف الرسمي (1 € بالدينار)", lbl_rate_usd: "سعر الصرف الرسمي (1 $ بالدينار)",
         res_title: "التقدير الخاص بك", res_total_customs: "حقوق الجمارك المقدرة",
         bd_argus: "قيمة Argus المعتمدة", bd_rate: "النسبة المطبقة", bd_duties: "حقوق الجمارك",
-        disclaimer: "قيمة Argus محمّلة من argus.json (مع نسخة احتياطية داخلية)، خارج أتعاب العبور والميناء والخبرة في الجزائر.",
-        btn_wa: "اطلب عرض سعر عبر واتساب", btn_copy: "نسخ عرض السعر", btn_print: "طباعة / PDF",
         sec_trust: "لماذا تختار Euro Cars Export؟",
         tr1_t: "جدول Argus بدون تدخل", tr1_p: "تظهر القيمة المرجعية تلقائياً حسب الموديل لضمان وضوح التسعير أمام الزبون.",
         tr2_t: "مرافقة من البداية إلى التسليم", tr2_p: "اختيار المركبة، متابعة الشحن وتجهيز الملف حتى الاستلام.",
@@ -1046,15 +1023,6 @@
       } catch (_) {}
     }
 
-    function buildQuoteText() {
-      return `Euro Cars Export — Devis indicatif\n` +
-        `Véhicule : ${el("vehicleTag").textContent}\n` +
-        `Régime : ${el("regime").selectedOptions[0].textContent}\n` +
-        `Taux : 1€ = ${el("rateOfficial").value} DA · 1$ = ${el("rateOfficialUsd").value} DA\n` +
-        `Argus auto : ${el("bdArgus").textContent}\n` +
-        `Droits de douane : ${el("customsTotalDa").textContent} (${el("customsMillions").textContent})`;
-    }
-
     function applyLang(nextLang) {
       lang = nextLang;
       document.documentElement.lang = lang;
@@ -1078,16 +1046,6 @@
     });
     el("btnRefreshRates").addEventListener("click", () => fetchLiveRates(true));
     el("langToggle").addEventListener("click", () => applyLang(lang === "fr" ? "ar" : "fr"));
-    el("btnWhatsapp").addEventListener("click", () => {
-      window.open(`https://wa.me/?text=${encodeURIComponent(buildQuoteText())}`, "_blank");
-    });
-    el("btnCopy").addEventListener("click", async () => {
-      try {
-        await navigator.clipboard.writeText(buildQuoteText());
-        el("btnCopy").textContent = lang === "ar" ? "تم النسخ ✓" : "Copié ✓";
-        setTimeout(() => applyLang(lang), 1800);
-      } catch (_) {}
-    });
 
     populateBrands();
     applyLang("fr");
