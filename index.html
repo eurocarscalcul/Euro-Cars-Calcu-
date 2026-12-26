@@ -61,6 +61,35 @@
       border-radius: 999px;
       font-weight: 600;
       font-size: 0.82rem;
+      transition: background 0.25s ease, border-color 0.25s ease;
+    }
+    .rate-pill.changed {
+      background: rgba(21, 128, 61, 0.35);
+      border-color: #86efac;
+    }
+
+    .rate-toast {
+      position: fixed;
+      bottom: 20px;
+      inset-inline-end: 20px;
+      z-index: 120;
+      background: var(--navy);
+      color: #fff;
+      border: 1px solid rgba(134, 239, 172, 0.55);
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      box-shadow: 0 14px 30px rgba(11, 19, 43, 0.25);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      max-width: 340px;
+    }
+    .rate-toast.show {
+      opacity: 1;
+      transform: translateY(0);
     }
 
     header {
@@ -315,6 +344,8 @@
       <span class="rate-pill" id="pillOfficial">Taux officiel : 1 € = 149,00 DA · 1 $ = 136,00 DA</span>
     </div>
   </div>
+
+  <div class="rate-toast" id="rateToast" role="status" aria-live="polite"></div>
 
   <header>
     <div class="header-inner">
@@ -900,9 +931,12 @@
     };
 
     const ARGUS_MARKUP = 600;
+    const RATE_STORAGE_KEY = "eurocars_last_rates_v1";
     let argusData = fallbackArgus;
     let lang = "fr";
     let isManualRateOverride = false;
+    let lastRateSource = "Auto";
+    let toastTimer = null;
     const el = (id) => document.getElementById(id);
 
     const i18n = {
@@ -982,11 +1016,59 @@
 
     const fmt = (n) => Math.round(n).toLocaleString("fr-FR");
 
-    function setRateInputs(eur, usd, sourceLabel) {
-      el("rateOfficial").value = fmtDecimal(eur, 2);
-      el("rateOfficialUsd").value = fmtDecimal(usd, 2);
-      el("rateSyncStatus").textContent = sourceLabel;
+    function showRateToast(message) {
+      const toast = el("rateToast");
+      toast.textContent = message;
+      toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove("show"), 4500);
+    }
+
+    function formatCheckTime() {
+      return new Date().toLocaleTimeString(lang === "ar" ? "ar-DZ" : "fr-FR", {
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+    }
+
+    function setRateInputs(eur, usd, sourceLabel, markChanged = false) {
+      const eurNorm = Number(eur.toFixed(2));
+      const usdNorm = Number(usd.toFixed(2));
+      el("rateOfficial").value = fmtDecimal(eurNorm, 2);
+      el("rateOfficialUsd").value = fmtDecimal(usdNorm, 2);
+      lastRateSource = sourceLabel;
+      el("rateSyncStatus").textContent = `${sourceLabel} · ${formatCheckTime()}`;
+      const pill = el("pillOfficial");
+      if (markChanged) {
+        pill.classList.add("changed");
+        setTimeout(() => pill.classList.remove("changed"), 5000);
+      }
       calculate();
+    }
+
+    function applyFetchedRates(eur, usd, sourceLabel) {
+      const eurNorm = Number(eur.toFixed(2));
+      const usdNorm = Number(usd.toFixed(2));
+      let prev = null;
+      try {
+        prev = JSON.parse(localStorage.getItem(RATE_STORAGE_KEY) || "null");
+      } catch (_) {}
+
+      const changed = !prev || prev.eur !== eurNorm || prev.usd !== usdNorm;
+      try {
+        localStorage.setItem(RATE_STORAGE_KEY, JSON.stringify({ eur: eurNorm, usd: usdNorm, at: Date.now() }));
+      } catch (_) {}
+
+      isManualRateOverride = false;
+      setRateInputs(eurNorm, usdNorm, changed ? (lang === "ar" ? `تغيّر · ${sourceLabel}` : `Mis à jour · ${sourceLabel}`) : sourceLabel, changed);
+
+      if (changed) {
+        showRateToast(
+          lang === "ar"
+            ? `تم تحديث سعر الصرف: 1 € = ${fmtDecimal(eurNorm, 2)} DA · 1 $ = ${fmtDecimal(usdNorm, 2)} DA`
+            : `Taux mis à jour : 1 € = ${fmtDecimal(eurNorm, 2)} DA · 1 $ = ${fmtDecimal(usdNorm, 2)} DA`
+        );
+      }
     }
 
     function getDepreciationFactor(age) {
@@ -1103,23 +1185,23 @@
 
     async function fetchLiveRates(force = false) {
       if (isManualRateOverride && !force) return;
+      const cacheBust = `t=${Date.now()}`;
 
       try {
-        const repoRes = await fetch("./rates.json", { cache: "no-store" });
+        const repoRes = await fetch(`./rates.json?${cacheBust}`, { cache: "no-store" });
         if (repoRes.ok) {
           const r = await repoRes.json();
           const eur = parseDecimal(r.eur_dzd ?? r.EUR, 0);
           const usd = parseDecimal(r.usd_dzd ?? r.USD, 0);
           if (eur > 0 && usd > 0) {
-            isManualRateOverride = false;
-            setRateInputs(eur, usd, r.updatedAt ? `rates.json · ${r.updatedAt}` : "rates.json (Auto)");
+            applyFetchedRates(eur, usd, r.updatedAt ? `rates.json · ${r.updatedAt}` : "rates.json");
             return;
           }
         }
       } catch (_) {}
 
       try {
-        const apiRes = await fetch("https://open.er-api.com/v6/latest/DZD", { cache: "no-store" });
+        const apiRes = await fetch(`https://open.er-api.com/v6/latest/DZD?${cacheBust}`, { cache: "no-store" });
         if (!apiRes.ok) return;
         const data = await apiRes.json();
         const dzdToEur = Number(data?.rates?.EUR);
@@ -1127,15 +1209,14 @@
         if (dzdToEur > 0 && dzdToUsd > 0) {
           const eurDzd = 1 / dzdToEur;
           const usdDzd = 1 / dzdToUsd;
-          isManualRateOverride = false;
-          setRateInputs(eurDzd, usdDzd, lang === "ar" ? "تلقائي (احتياطي)" : "Auto (secours)");
+          applyFetchedRates(eurDzd, usdDzd, lang === "ar" ? "تلقائي (احتياطي)" : "Auto (secours)");
         }
       } catch (_) {}
     }
 
     async function loadExternalArgus() {
       try {
-        const res = await fetch("./argus.json", { cache: "no-store" });
+        const res = await fetch(`./argus.json?t=${Date.now()}`, { cache: "no-store" });
         if (!res.ok) return;
         const json = await res.json();
         if (json && json.catalog && Object.keys(json.catalog).length > 0) {
@@ -1154,6 +1235,7 @@
         const key = node.getAttribute("data-i18n");
         if (i18n[lang][key]) node.textContent = i18n[lang][key];
       });
+      el("rateSyncStatus").textContent = `${isManualRateOverride ? (lang === "ar" ? "يدوي" : "Manuel") : lastRateSource} · ${formatCheckTime()}`;
       calculate();
     }
 
@@ -1168,12 +1250,17 @@
     });
     el("btnRefreshRates").addEventListener("click", () => fetchLiveRates(true));
     el("langToggle").addEventListener("click", () => applyLang(lang === "fr" ? "ar" : "fr"));
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible" && !isManualRateOverride) {
+        fetchLiveRates(false);
+      }
+    });
 
     populateBrands();
     applyLang("fr");
     loadExternalArgus();
     fetchLiveRates(false);
-    setInterval(() => fetchLiveRates(false), 6 * 60 * 60 * 1000);
+    setInterval(() => fetchLiveRates(false), 15 * 60 * 1000);
 
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
