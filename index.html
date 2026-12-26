@@ -216,7 +216,21 @@
 
     .divider { height: 1px; background: var(--border); margin: 22px 0; }
     .rates-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-top: 8px; }
-    .rates-box-title { font-size: 0.8rem; font-weight: 800; color: var(--muted); margin-bottom: 12px; text-transform: uppercase; }
+    .rates-header {
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 8px; margin-bottom: 12px;
+    }
+    .rates-box-title { font-size: 0.8rem; font-weight: 800; color: var(--muted); text-transform: uppercase; }
+    .rates-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .rates-status {
+      font-size: 0.76rem; font-weight: 700; color: var(--success);
+      background: var(--success-bg); border: 1px solid #bbf7d0;
+      padding: 3px 10px; border-radius: 999px;
+    }
+    .refresh-btn {
+      border: 1px solid var(--border); background: #fff; color: var(--navy);
+      padding: 5px 11px; border-radius: 8px; font-size: 0.78rem; font-weight: 700; cursor: pointer;
+    }
 
     .result-card { position: sticky; top: 86px; border-top: 4px solid var(--accent); }
     .result-head { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
@@ -269,7 +283,7 @@
   <div class="topbar">
     <div class="topbar-inner">
       <span data-i18n="top_location">Euro Cars Export · Tijelabine, Boumerdès, Algérie</span>
-      <span class="rate-pill" id="pillOfficial">Taux officiel : 1 € = 149 DA</span>
+      <span class="rate-pill" id="pillOfficial">Taux officiel : 1 € = 149,00 DA · 1 $ = 136,00 DA</span>
     </div>
   </div>
 
@@ -383,15 +397,21 @@
         </div>
 
         <div class="rates-box">
-          <div class="rates-box-title" data-i18n="rates_title">Taux officiel</div>
+          <div class="rates-header">
+            <div class="rates-box-title" data-i18n="rates_title">Taux officiel</div>
+            <div class="rates-controls">
+              <span class="rates-status" id="rateSyncStatus">Auto</span>
+              <button class="refresh-btn" id="btnRefreshRates" type="button" data-i18n="btn_refresh_rates">Actualiser</button>
+            </div>
+          </div>
           <div class="form-grid" style="margin-bottom:0;">
             <div class="field">
               <label for="rateOfficial" data-i18n="lbl_rate_off">Taux de change officiel (1 € en DA)</label>
-              <input type="number" id="rateOfficial" value="149" min="1" step="0.5" />
+              <input type="text" inputmode="decimal" id="rateOfficial" value="149,00" />
             </div>
             <div class="field">
               <label for="rateOfficialUsd" data-i18n="lbl_rate_usd">Taux de change officiel (1 $ en DA)</label>
-              <input type="number" id="rateOfficialUsd" value="136" min="1" step="0.5" />
+              <input type="text" inputmode="decimal" id="rateOfficialUsd" value="136,00" />
             </div>
           </div>
         </div>
@@ -823,6 +843,7 @@
 
     let argusData = fallbackArgus;
     let lang = "fr";
+    let isManualRateOverride = false;
     const el = (id) => document.getElementById(id);
 
     const i18n = {
@@ -839,7 +860,8 @@
         argus_lbl: "Valeur Argus automatique (non modifiable)",
         lbl_age: "Âge / Année", age_new: "Neuf (2026)", age_y1: "Occasion < 1 an (-10%)", age_y2: "Occasion < 2 ans (-20%)", age_y3: "Occasion < 3 ans (-30%)",
         lbl_regime: "Régime de dédouanement", reg_aiv: "Normal (AIV)", reg_ccr: "Changement de résidence (CCR)", reg_moudj: "Licence moudjahid", reg_hand: "Licence handicapé (100 %)",
-        rates_title: "Taux officiel", lbl_rate_off: "Taux de change officiel (1 € en DA)", lbl_rate_usd: "Taux de change officiel (1 $ en DA)",
+        rates_title: "Taux officiel", btn_refresh_rates: "Actualiser",
+        lbl_rate_off: "Taux de change officiel (1 € en DA)", lbl_rate_usd: "Taux de change officiel (1 $ en DA)",
         res_title: "Votre estimation", res_total_customs: "Droits de douane + TVN estimés",
         bd_argus: "Valeur Argus retenue", bd_rate: "Taux appliqué", bd_duties: "Droits de douane", bd_tvn: "Taxe véhicule neuf (TVN)", bd_global: "Total estimé (taux officiel)",
         disclaimer: "Valeur Argus chargée depuis argus.json (avec secours local). Hors frais de transitaire, port et expertise en Algérie.",
@@ -862,7 +884,8 @@
         argus_lbl: "قيمة Argus التلقائية (غير قابلة للتعديل)",
         lbl_age: "العمر / السنة", age_new: "جديدة (2026)", age_y1: "مستعملة < سنة (-10%)", age_y2: "مستعملة < سنتين (-20%)", age_y3: "مستعملة < 3 سنوات (-30%)",
         lbl_regime: "نظام الجمركة", reg_aiv: "النظام العادي (AIV)", reg_ccr: "تغيير الإقامة (CCR)", reg_moudj: "رخصة مجاهد", reg_hand: "رخصة ذوي الاحتياجات (100%)",
-        rates_title: "السعر الرسمي", lbl_rate_off: "سعر الصرف الرسمي (1 € بالدينار)", lbl_rate_usd: "سعر الصرف الرسمي (1 $ بالدينار)",
+        rates_title: "السعر الرسمي", btn_refresh_rates: "تحديث",
+        lbl_rate_off: "سعر الصرف الرسمي (1 € بالدينار)", lbl_rate_usd: "سعر الصرف الرسمي (1 $ بالدينار)",
         res_title: "التقدير الخاص بك", res_total_customs: "حقوق الجمارك + TVN المقدرة",
         bd_argus: "قيمة Argus المعتمدة", bd_rate: "النسبة المطبقة", bd_duties: "حقوق الجمارك", bd_tvn: "ضريبة المركبة الجديدة (TVN)", bd_global: "الإجمالي المقدر (بالسعر الرسمي)",
         disclaimer: "قيمة Argus محمّلة من argus.json (مع نسخة احتياطية داخلية)، خارج أتعاب العبور والميناء والخبرة في الجزائر.",
@@ -874,7 +897,24 @@
       }
     };
 
+    const parseDecimal = (raw, fallback) => {
+      if (typeof raw === "number") return Number.isFinite(raw) && raw > 0 ? raw : fallback;
+      const cleaned = String(raw || "").replace(/\s+/g, "").replace(",", ".");
+      const val = Number(cleaned);
+      return Number.isFinite(val) && val > 0 ? val : fallback;
+    };
+
+    const fmtDecimal = (n, decimals = 2) =>
+      Number(n).toLocaleString("fr-FR", { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+
     const fmt = (n) => Math.round(n).toLocaleString("fr-FR");
+
+    function setRateInputs(eur, usd, sourceLabel) {
+      el("rateOfficial").value = fmtDecimal(eur, 2);
+      el("rateOfficialUsd").value = fmtDecimal(usd, 2);
+      el("rateSyncStatus").textContent = sourceLabel;
+      calculate();
+    }
 
     function getDepreciationFactor(age) {
       if (age === "y1") return 0.90;
@@ -949,8 +989,8 @@
       const age = el("age").value;
       const isNew = age === "new";
       const regime = el("regime").value;
-      const rateEur = Math.max(1, Number(el("rateOfficial").value) || 149);
-      const rateUsd = Math.max(1, Number(el("rateOfficialUsd").value) || 136);
+      const rateEur = parseDecimal(el("rateOfficial").value, 149);
+      const rateUsd = parseDecimal(el("rateOfficialUsd").value, 136);
 
       const entry = argusData.catalog?.[brand]?.[model];
       const { value: argusVal, currency } = entry ? resolveEntryValue(entry, age) : { value: 18000, currency: "EUR" };
@@ -978,7 +1018,7 @@
       el("argusAutoDisplay").textContent = `${fmt(argusVal)} ${symbol}`;
       el("argusUpdateBadge").textContent = `${lang === "ar" ? "تحديث" : "MAJ"} : ${argusData.updatedAt || "2025"}`;
       el("vehicleTag").textContent = `${brand} ${model}`;
-      el("pillOfficial").textContent = `${lang === "ar" ? "السعر الرسمي" : "Taux officiel"} : 1 € = ${rateEur} DA · 1 $ = ${rateUsd} DA`;
+      el("pillOfficial").textContent = `${lang === "ar" ? "السعر الرسمي" : "Taux officiel"} : 1 € = ${fmtDecimal(rateEur, 2)} DA · 1 $ = ${fmtDecimal(rateUsd, 2)} DA`;
 
       el("customsTotalDa").textContent = `${fmt(totalCustomsDa)} DA`;
       const millions = (totalCustomsDa / 10000).toFixed(1).replace(".", ",");
@@ -989,6 +1029,40 @@
       el("bdDuties").textContent = `${fmt(dutiesDa)} DA`;
       el("bdTvn").textContent = `${fmt(tvnDa)} DA`;
       el("bdGlobal").textContent = `${fmt(globalDa)} DA`;
+    }
+
+    async function fetchLiveRates(force = false) {
+      if (isManualRateOverride && !force) return;
+
+      // 1) أولوية لملف rates.json داخل المستودع (مثلاً محدّث آلياً بـ GitHub Actions من البنك المركزي)
+      try {
+        const repoRes = await fetch("./rates.json", { cache: "no-store" });
+        if (repoRes.ok) {
+          const r = await repoRes.json();
+          const eur = parseDecimal(r.eur_dzd ?? r.EUR, 0);
+          const usd = parseDecimal(r.usd_dzd ?? r.USD, 0);
+          if (eur > 0 && usd > 0) {
+            isManualRateOverride = false;
+            setRateInputs(eur, usd, r.updatedAt ? `rates.json · ${r.updatedAt}` : "rates.json (Auto)");
+            return;
+          }
+        }
+      } catch (_) {}
+
+      // 2) مصدر احتياطي عام في حال عدم توفر rates.json
+      try {
+        const apiRes = await fetch("https://open.er-api.com/v6/latest/DZD", { cache: "no-store" });
+        if (!apiRes.ok) return;
+        const data = await apiRes.json();
+        const dzdToEur = Number(data?.rates?.EUR);
+        const dzdToUsd = Number(data?.rates?.USD);
+        if (dzdToEur > 0 && dzdToUsd > 0) {
+          const eurDzd = 1 / dzdToEur;
+          const usdDzd = 1 / dzdToUsd;
+          isManualRateOverride = false;
+          setRateInputs(eurDzd, usdDzd, lang === "ar" ? "تلقائي (احتياطي)" : "Auto (secours)");
+        }
+      } catch (_) {}
     }
 
     async function loadExternalArgus() {
@@ -1007,6 +1081,7 @@
       return `Euro Cars Export — Devis indicatif\n` +
         `Véhicule : ${el("vehicleTag").textContent}\n` +
         `Régime : ${el("regime").selectedOptions[0].textContent}\n` +
+        `Taux : 1€ = ${el("rateOfficial").value} DA · 1$ = ${el("rateOfficialUsd").value} DA\n` +
         `Argus auto : ${el("bdArgus").textContent}\n` +
         `Douane + TVN : ${el("customsTotalDa").textContent} (${el("customsMillions").textContent})\n` +
         `Total estimé : ${el("bdGlobal").textContent}`;
@@ -1025,8 +1100,15 @@
     }
 
     el("brand").addEventListener("change", populateModels);
-    ["model", "fuel", "cc", "age", "regime", "rateOfficial", "rateOfficialUsd"]
-      .forEach((id) => el(id).addEventListener("input", calculate));
+    ["model", "fuel", "cc", "age", "regime"].forEach((id) => el(id).addEventListener("input", calculate));
+    ["rateOfficial", "rateOfficialUsd"].forEach((id) => {
+      el(id).addEventListener("input", () => {
+        isManualRateOverride = true;
+        el("rateSyncStatus").textContent = lang === "ar" ? "يدوي" : "Manuel";
+        calculate();
+      });
+    });
+    el("btnRefreshRates").addEventListener("click", () => fetchLiveRates(true));
     el("langToggle").addEventListener("click", () => applyLang(lang === "fr" ? "ar" : "fr"));
     el("btnWhatsapp").addEventListener("click", () => {
       window.open(`https://wa.me/?text=${encodeURIComponent(buildQuoteText())}`, "_blank");
@@ -1042,6 +1124,8 @@
     populateBrands();
     applyLang("fr");
     loadExternalArgus();
+    fetchLiveRates(false);
+    setInterval(() => fetchLiveRates(false), 6 * 60 * 60 * 1000);
 
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
