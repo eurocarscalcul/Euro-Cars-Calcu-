@@ -126,6 +126,7 @@
       font-weight: 700;
       font-size: 0.85rem;
       cursor: pointer;
+      white-space: nowrap;
     }
 
     .hero-wrap {
@@ -166,10 +167,10 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 24px;
+      padding: 22px;
       box-shadow: var(--shadow);
     }
-    .step-header { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+    .step-header { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
     .step-num {
       width: 32px; height: 32px; border-radius: 50%;
       background: var(--accent); color: #fff; font-weight: 800; font-size: 0.92rem;
@@ -186,6 +187,8 @@
       width: 100%; padding: 11px 13px; border: 1px solid #cbd5e1; border-radius: 10px;
       font-size: 0.96rem; font-family: inherit; background: #fff; color: var(--text); outline: none;
     }
+    .field input:focus, .field select:focus { border-color: var(--navy); }
+    .field-hint { font-size: 0.78rem; color: var(--muted); }
 
     .argus-auto-box {
       grid-column: 1 / -1;
@@ -214,12 +217,17 @@
       font-weight: 700;
     }
 
-    .divider { height: 1px; background: var(--border); margin: 22px 0; }
+    .divider { height: 1px; background: var(--border); margin: 20px 0; }
     .rates-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-top: 8px; }
-    .rates-box-title { font-size: 0.8rem; font-weight: 800; color: var(--muted); margin-bottom: 12px; text-transform: uppercase; }
+    .rates-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+    .rates-box-title { font-size: 0.8rem; font-weight: 800; color: var(--muted); text-transform: uppercase; }
+    .reset-btn {
+      border: 1px solid var(--border); background: #fff; color: var(--navy);
+      padding: 4px 10px; border-radius: 8px; font-size: 0.76rem; font-weight: 700; cursor: pointer;
+    }
 
     .result-card { position: sticky; top: 86px; border-top: 4px solid var(--accent); }
-    .result-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; }
+    .result-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
     .result-head h2 { font-size: 1.15rem; font-weight: 800; color: var(--navy); }
     .vehicle-tag {
       font-size: 0.8rem; font-weight: 700; background: var(--accent-soft);
@@ -232,8 +240,8 @@
     .total-sub { font-size: 0.9rem; color: #fbbf24; font-weight: 700; margin-top: 4px; }
 
     .breakdown { list-style: none; display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
-    .breakdown li { display: flex; justify-content: space-between; align-items: center; font-size: 0.93rem; padding-bottom: 9px; border-bottom: 1px dashed var(--border); }
-    .breakdown li strong { font-weight: 700; color: var(--navy); }
+    .breakdown li { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 0.93rem; padding-bottom: 9px; border-bottom: 1px dashed var(--border); }
+    .breakdown li strong { font-weight: 700; color: var(--navy); text-align: end; }
     .breakdown li.highlight {
       background: var(--success-bg); border: 1px solid #bbf7d0; padding: 12px 14px;
       border-radius: 10px; color: var(--success); font-weight: 800; border-bottom: 1px solid #bbf7d0;
@@ -261,6 +269,11 @@
 
     footer { border-top: 1px solid var(--border); background: var(--navy); color: #cbd5e1; padding: 28px 20px; text-align: center; font-size: 0.86rem; }
     footer strong { color: #fff; }
+
+    @media print {
+      .topbar, header, .lang-btn, .reset-btn, .actions, .hero-wrap { display: none; }
+      .result-card { position: static; box-shadow: none; }
+    }
   </style>
 </head>
 <body>
@@ -268,7 +281,7 @@
   <div class="topbar">
     <div class="topbar-inner">
       <span data-i18n="top_location">Euro Cars Export · Tijelabine, Boumerdès, Algérie</span>
-      <span class="rate-pill" id="pillOfficial">Taux officiel : 1 € = 149 DA</span>
+      <span class="rate-pill" id="pillOfficial">Taux officiel : 1 € = 149 DA · 1 $ = 136 DA</span>
     </div>
   </div>
 
@@ -317,6 +330,10 @@
         </div>
 
         <div class="form-grid">
+          <div class="field full">
+            <label for="carSearch" data-i18n="lbl_search">Recherche rapide (Marque ou Modèle)</label>
+            <input type="text" id="carSearch" placeholder="Ex: T-Roc, Golf, Tiguan, Duster..." />
+          </div>
           <div class="field">
             <label for="brand" data-i18n="lbl_brand">Marque</label>
             <select id="brand"></select>
@@ -378,11 +395,15 @@
               <option value="moudjahid" data-i18n="reg_moudj">Licence moudjahid</option>
               <option value="handicape" data-i18n="reg_hand">Licence handicapé (100 %)</option>
             </select>
+            <span class="field-hint" id="regimeHint"></span>
           </div>
         </div>
 
         <div class="rates-box">
-          <div class="rates-box-title" data-i18n="rates_title">Taux officiel &amp; frais de dossier</div>
+          <div class="rates-head">
+            <div class="rates-box-title" data-i18n="rates_title">Taux officiel &amp; frais de dossier</div>
+            <button type="button" class="reset-btn" id="resetRates" data-i18n="btn_reset">Réinitialiser</button>
+          </div>
           <div class="form-grid" style="margin-bottom:0;">
             <div class="field">
               <label for="rateOfficial" data-i18n="lbl_rate_off">Taux de change officiel (1 € en DA)</label>
@@ -461,6 +482,9 @@
   </footer>
 
   <script>
+    const WHATSAPP_PHONE = ""; // مثال: "213550000000" (اتركه فارغاً لفتح واتساب باختيار جهة الاتصال)
+    const DEFAULTS = { rateEur: 149, rateUsd: 136, shipEur: 1200, feeEur: 500 };
+
     const fallbackArgus = {
       "source": "Direction Générale des Douanes - Algérie",
       "type": "argus_fob_reference",
@@ -617,448 +641,4 @@
           "Aygo X 1.0 ESS (1000cc, Europe)": { "currency": "EUR", "neuf": 15600, "moins_1_an": 15600, "moins_2_ans": 14000, "moins_3_ans": 12600 },
           "Tacoma 2.4 ESS (2400cc, Autres pays)": { "currency": "USD", "neuf": 46100, "moins_1_an": 46100, "moins_2_ans": 41500, "moins_3_ans": 37300 },
           "RAV4 2.5 HYB (2500cc, Autres pays)": { "currency": "USD", "neuf": 26900, "moins_1_an": 26900, "moins_2_ans": 24200, "moins_3_ans": 21800 },
-          "RAV4 2.0 ESS (2000cc, Autres pays)": { "currency": "USD", "neuf": 25000, "moins_1_an": 25000, "moins_2_ans": 22500, "moins_3_ans": 20200 },
-          "Venza 2.0 HYB (2000cc, Autres pays)": { "currency": "USD", "neuf": 30000, "moins_1_an": 30000, "moins_2_ans": 27000, "moins_3_ans": 24300 },
-          "Levin 1.2 ESS (1200cc, Autres pays)": { "currency": "USD", "neuf": 14500, "moins_1_an": 14500, "moins_2_ans": 13000, "moins_3_ans": 11700 }
-        },
-        "GEELY": {
-          "Coolray 1.5 ESS (1500cc, Europe)": { "currency": "EUR", "neuf": 20700, "moins_1_an": 20700, "moins_2_ans": 18600, "moins_3_ans": 16700 },
-          "Coolray 1.5 ESS (1500cc, Autres pays)": { "currency": "USD", "neuf": 12000, "moins_1_an": 12000, "moins_2_ans": 10800, "moins_3_ans": 9700 },
-          "Starray 1.5 ESS (1500cc, Autres pays)": { "currency": "USD", "neuf": 12900, "moins_1_an": 12900, "moins_2_ans": 11600, "moins_3_ans": 10400 },
-          "Starray 2.0 ESS (2000cc, Autres pays)": { "currency": "USD", "neuf": 18000, "moins_1_an": 18000, "moins_2_ans": 16200, "moins_3_ans": 14600 },
-          "Binyue 1.5 ESS (1500cc, Autres pays)": { "currency": "USD", "neuf": 10000, "moins_1_an": 10000, "moins_2_ans": 9000, "moins_3_ans": 8100 },
-          "Boyue 1.5 ESS (1500cc, Autres pays)": { "currency": "USD", "neuf": 14000, "moins_1_an": 14000, "moins_2_ans": 12600, "moins_3_ans": 11340 },
-          "Livan X3 Pro 1.5 ESS (1500cc, Europe)": { "currency": "EUR", "neuf": 13200, "moins_1_an": 13200, "moins_2_ans": 11800, "moins_3_ans": 10700 },
-          "Livan X3 Pro 1.5 ESS (1500cc, Autres pays)": { "currency": "USD", "neuf": 8000, "moins_1_an": 8000, "moins_2_ans": 7200, "moins_3_ans": 6500 },
-          "Panda EV ELC (Autres pays)": { "currency": "USD", "neuf": 7000, "moins_1_an": 7000, "moins_2_ans": 6300, "moins_3_ans": 5600 },
-          "Emgrand 1.5 ESS (1500cc, Autres pays)": { "currency": "USD", "neuf": 9800, "moins_1_an": 9800, "moins_2_ans": 8800, "moins_3_ans": 7900 },
-          "Xingrui 1.5 HYB (1500cc, Autres pays)": { "currency": "USD", "neuf": 13900, "moins_1_an": 13900, "moins_2_ans": 12500, "moins_3_ans": 11200 }
-        },
-        "GREAT WALL": {
-          "Jolion 1.5 ESS (1500cc, Autres pays)": { "currency": "USD", "neuf": 14200, "moins_1_an": 14200, "moins_2_ans": 12800, "moins_3_ans": 11500 },
-          "Wingle 7 2.0 DSL (2000cc, Autres pays)": { "currency": "USD", "neuf": 12200, "moins_1_an": 12200, "moins_2_ans": 10900, "moins_3_ans": 9800 },
-          "Poer 2.0 DSL (2000cc, Autres pays)": { "currency": "USD", "neuf": 21300, "moins_1_an": 21300, "moins_2_ans": 19100, "moins_3_ans": 17200 },
-          "Haval H5 1.5 ESS (1500cc, Autres pays)": { "currency": "USD", "neuf": 14200, "moins_1_an": 14200, "moins_2_ans": 12800, "moins_3_ans": 11500 },
-          "Haval H6 1.5 ESS (1500cc, Autres pays)": { "currency": "USD", "neuf": 14000, "moins_1_an": 14000, "moins_2_ans": 12600, "moins_3_ans": 11340 },
-          "Haval H9 2.0 ESS (2000cc, Autres pays)": { "currency": "USD", "neuf": 28000, "moins_1_an": 28000, "moins_2_ans": 25200, "moins_3_ans": 22700 },
-          "Tank 500 3.0 ESS (3000cc, Autres pays)": { "currency": "USD", "neuf": 46600, "moins_1_an": 46600, "moins_2_ans": 41900, "moins_3_ans": 37700 },
-          "Tank 400 2.0 ESS (2000cc, Autres pays)": { "currency": "USD", "neuf": 35000, "moins_1_an": 35000, "moins_2_ans": 31500, "moins_3_ans": 28300 },
-          "Tank 300 2.0 ESS (2000cc, Autres pays)": { "currency": "USD", "neuf": 28000, "moins_1_an": 28000, "moins_2_ans": 25200, "moins_3_ans": 22700 },
-          "Pick Up 5 2.4 ESS (2400cc, Autres pays)": { "currency": "USD", "neuf": 11000, "moins_1_an": 11000, "moins_2_ans": 9900, "moins_3_ans": 8900 },
-          "Pick Up 7 1.5 ESS (1500cc, Autres pays)": { "currency": "USD", "neuf": 12400, "moins_1_an": 12400, "moins_2_ans": 11100, "moins_3_ans": 10000 },
-          "Pao 2.0 ESS (2000cc, Autres pays)": { "currency": "USD", "neuf": 14000, "moins_1_an": 14000, "moins_2_ans": 12600, "moins_3_ans": 11340 },
-          "Big Dog 1.5 ESS (1500cc, Autres pays)": { "currency": "USD", "neuf": 14200, "moins_1_an": 14200, "moins_2_ans": 12800, "moins_3_ans": 11500 }
-        },
-        "BYD": {
-          "Song 1.5 ESS (1500cc, Autres pays)": { "currency": "USD", "neuf": 22000, "moins_1_an": 22000, "moins_2_ans": 19800, "moins_3_ans": 17800 },
-          "Song 1.5 HYB (1500cc, Autres pays)": { "currency": "USD", "neuf": 18500, "moins_1_an": 18500, "moins_2_ans": 16600, "moins_3_ans": 1500 },
-          "Denza 1.5 HYB (1500cc, Autres pays)": { "currency": "USD", "neuf": 18900, "moins_1_an": 18900, "moins_2_ans": 17000, "moins_3_ans": 15300 },
-          "Tang DM 1.5 HYB (1500cc, Autres pays)": { "currency": "USD", "neuf": 26000, "moins_1_an": 26000, "moins_2_ans": 23400, "moins_3_ans": 21060 }
-        },
-        "OPEL": {
-          "Astra 1.2 ESS (1200cc, Europe)": { "currency": "EUR", "neuf": 23300, "moins_1_an": 23300, "moins_2_ans": 20900, "moins_3_ans": 18800 },
-          "Astra 1.4 ESS (1400cc, Europe)": { "currency": "EUR", "neuf": 21300, "moins_1_an": 21300, "moins_2_ans": 19100, "moins_3_ans": 17200 },
-          "Astra 1.6 ESS (1600cc, Europe)": { "currency": "EUR", "neuf": 33700, "moins_1_an": 33700, "moins_2_ans": 30300, "moins_3_ans": 27300 },
-          "Astra 1.5 DSL (1500cc, Europe)": { "currency": "EUR", "neuf": 27400, "moins_1_an": 27400, "moins_2_ans": 24600, "moins_3_ans": 22200 },
-          "Grandland 1.2 ESS (1200cc, Europe)": { "currency": "EUR", "neuf": 29800, "moins_1_an": 29800, "moins_2_ans": 26800, "moins_3_ans": 24100 },
-          "Grandland 1.6 DSL (1600cc, Europe)": { "currency": "EUR", "neuf": 33200, "moins_1_an": 33200, "moins_2_ans": 29900, "moins_3_ans": 26900 },
-          "Grandland 1.6 HYB (1600cc, Europe)": { "currency": "EUR", "neuf": 34800, "moins_1_an": 34800, "moins_2_ans": 31300, "moins_3_ans": 28200 },
-          "Mokka 1.2 ESS (1200cc, Europe)": { "currency": "EUR", "neuf": 21200, "moins_1_an": 21200, "moins_2_ans": 19000, "moins_3_ans": 17100 },
-          "Mokka 1.5 DSL (1500cc, Europe)": { "currency": "EUR", "neuf": 24200, "moins_1_an": 24200, "moins_2_ans": 21800, "moins_3_ans": 19600 },
-          "Crossland 1.2 ESS (1200cc, Europe)": { "currency": "EUR", "neuf": 21800, "moins_1_an": 21800, "moins_2_ans": 19600, "moins_3_ans": 17600 },
-          "Crossland 1.5 DSL (1500cc, Europe)": { "currency": "EUR", "neuf": 23800, "moins_1_an": 23800, "moins_2_ans": 21400, "moins_3_ans": 19200 },
-          "Corsa 1.2 ESS (1200cc, Europe)": { "currency": "EUR", "neuf": 15900, "moins_1_an": 15900, "moins_2_ans": 14300, "moins_3_ans": 12800 },
-          "Corsa ELC (Europe)": { "currency": "EUR", "neuf": 29800, "moins_1_an": 29800, "moins_2_ans": 26800, "moins_3_ans": 24100 }
-        },
-        "SEAT": {
-          "Ibiza 1.0 ESS (1000cc, Europe)": { "currency": "EUR", "neuf": 17900, "moins_1_an": 17900, "moins_2_ans": 16100, "moins_3_ans": 14500 },
-          "Ibiza 1.5 ESS (1500cc, Europe)": { "currency": "EUR", "neuf": 25300, "moins_1_an": 25300, "moins_2_ans": 22700, "moins_3_ans": 20500 },
-          "Cupra Formentor 1.4 HYB (1400cc, Europe)": { "currency": "EUR", "neuf": 40500, "moins_1_an": 40500, "moins_2_ans": 36400, "moins_3_ans": 32800 },
-          "Cupra Formentor 1.5 ESS (1500cc, Europe)": { "currency": "EUR", "neuf": 32300, "moins_1_an": 32300, "moins_2_ans": 29000, "moins_3_ans": 26100 },
-          "Cupra Formentor 2.0 ESS (2000cc, Europe)": { "currency": "EUR", "neuf": 40000, "moins_1_an": 40000, "moins_2_ans": 36000, "moins_3_ans": 32400 },
-          "Cupra Formentor 2.0 DSL (2000cc, Europe)": { "currency": "EUR", "neuf": 35600, "moins_1_an": 35600, "moins_2_ans": 32000, "moins_3_ans": 28800 },
-          "Cupra Formentor 1.4 HYB v2 (1400cc, Europe)": { "currency": "EUR", "neuf": 40800, "moins_1_an": 40800, "moins_2_ans": 36700, "moins_3_ans": 33000 },
-          "Cupra Formentor 1.5 HYB (1500cc, Europe)": { "currency": "EUR", "neuf": 43500, "moins_1_an": 43500, "moins_2_ans": 39100, "moins_3_ans": 35200 },
-          "Ateca 1.0 ESS (1000cc, Europe)": { "currency": "EUR", "neuf": 26900, "moins_1_an": 26900, "moins_2_ans": 24200, "moins_3_ans": 21800 },
-          "Ateca 1.5 ESS (1500cc, Europe)": { "currency": "EUR", "neuf": 30300, "moins_1_an": 30300, "moins_2_ans": 27200, "moins_3_ans": 24500 },
-          "Ateca 2.0 DSL (2000cc, Europe)": { "currency": "EUR", "neuf": 30900, "moins_1_an": 30900, "moins_2_ans": 27800, "moins_3_ans": 25000 },
-          "Leon 1.0 ESS (1000cc, Europe)": { "currency": "EUR", "neuf": 24100, "moins_1_an": 24100, "moins_2_ans": 21700, "moins_3_ans": 19500 },
-          "Leon 1.5 ESS (1500cc, Europe)": { "currency": "EUR", "neuf": 23200, "moins_1_an": 23200, "moins_2_ans": 20800, "moins_3_ans": 18800 },
-          "Leon 2.0 DSL (2000cc, Europe)": { "currency": "EUR", "neuf": 26700, "moins_1_an": 26700, "moins_2_ans": 24000, "moins_3_ans": 21600 },
-          "Leon 1.5 HYB (1500cc, Europe)": { "currency": "EUR", "neuf": 25100, "moins_1_an": 25100, "moins_2_ans": 22600, "moins_3_ans": 20300 },
-          "Arona 1.0 ESS (1000cc, Europe)": { "currency": "EUR", "neuf": 19500, "moins_1_an": 19500, "moins_2_ans": 17500, "moins_3_ans": 15800 },
-          "Arona 1.5 ESS (1500cc, Europe)": { "currency": "EUR", "neuf": 26300, "moins_1_an": 26300, "moins_2_ans": 23600, "moins_3_ans": 21300 },
-          "Cupra Terramar 1.5 HYB (1500cc, Europe)": { "currency": "EUR", "neuf": 46100, "moins_1_an": 46100, "moins_2_ans": 41500, "moins_3_ans": 37300 },
-          "Cupra Terramar 1.5 ESS (1500cc, Europe)": { "currency": "EUR", "neuf": 39400, "moins_1_an": 39400, "moins_2_ans": 35400, "moins_3_ans": 31900 },
-          "Tarraco 2.0 DSL (2000cc, Europe)": { "currency": "EUR", "neuf": 39100, "moins_1_an": 39100, "moins_2_ans": 35200, "moins_3_ans": 31600 },
-          "Tarraco 1.4 HYB (1400cc, Europe)": { "currency": "EUR", "neuf": 44500, "moins_1_an": 44500, "moins_2_ans": 40000, "moins_3_ans": 36000 },
-          "Cupra Leon 1.5 ESS (1500cc, Europe)": { "currency": "EUR", "neuf": 34400, "moins_1_an": 34400, "moins_2_ans": 30900, "moins_3_ans": 27800 },
-          "Cupra Leon 2.0 ESS (2000cc, Europe)": { "currency": "EUR", "neuf": 37500, "moins_1_an": 37500, "moins_2_ans": 33700, "moins_3_ans": 30300 },
-          "Cupra Leon 2.0 DSL (2000cc, Europe)": { "currency": "EUR", "neuf": 36300, "moins_1_an": 36300, "moins_2_ans": 32600, "moins_3_ans": 29400 },
-          "Cupra Leon 1.4 HYB (1400cc, Europe)": { "currency": "EUR", "neuf": 38500, "moins_1_an": 38500, "moins_2_ans": 34600, "moins_3_ans": 31200 },
-          "Cupra Leon 1.5 HYB (1500cc, Europe)": { "currency": "EUR", "neuf": 40000, "moins_1_an": 40000, "moins_2_ans": 36000, "moins_3_ans": 32400 }
-        },
-        "FAW": {
-          "T77 1.5 ESS (1500cc, Europe)": { "currency": "EUR", "neuf": 18000, "moins_1_an": 18000, "moins_2_ans": 16200, "moins_3_ans": 14600 },
-          "T77 1.5 ESS (1500cc, Autres pays)": { "currency": "USD", "neuf": 13200, "moins_1_an": 13200, "moins_2_ans": 11800, "moins_3_ans": 10700 },
-          "B70 1.5 ESS (1500cc, Autres pays)": { "currency": "USD", "neuf": 12000, "moins_1_an": 12000, "moins_2_ans": 10800, "moins_3_ans": 9700 },
-          "T90 1.5 ESS (1500cc, Europe)": { "currency": "EUR", "neuf": 18200, "moins_1_an": 18200, "moins_2_ans": 16300, "moins_3_ans": 14700 },
-          "T90 1.5 ESS (1500cc, Autres pays)": { "currency": "USD", "neuf": 16800, "moins_1_an": 16800, "moins_2_ans": 15100, "moins_3_ans": 13600 },
-          "Tanyue 1.5 ESS (1500cc, Autres pays)": { "currency": "USD", "neuf": 20700, "moins_1_an": 20700, "moins_2_ans": 18600, "moins_3_ans": 16700 },
-          "T55 1.5 ESS (1500cc, Autres pays)": { "currency": "USD", "neuf": 12200, "moins_1_an": 12200, "moins_2_ans": 10900, "moins_3_ans": 9800 },
-          "B70S 1.5 ESS (1500cc, Autres pays)": { "currency": "USD", "neuf": 16900, "moins_1_an": 16900, "moins_2_ans": 15200, "moins_3_ans": 13700 },
-          "T77 Pro 1.5 ESS (1500cc, Autres pays)": { "currency": "USD", "neuf": 13900, "moins_1_an": 13900, "moins_2_ans": 12500, "moins_3_ans": 11200 },
-          "M9 2.0 ESS (2000cc, Autres pays)": { "currency": "USD", "neuf": 27800, "moins_1_an": 27800, "moins_2_ans": 25000, "moins_3_ans": 22500 }
-        },
-        "BAIC": {
-          "X7 1.5 ESS (1500cc, Autres pays)": { "currency": "USD", "neuf": 16000, "moins_1_an": 16000, "moins_2_ans": 14400, "moins_3_ans": 12900 },
-          "BJ60 1.5 DSL (1500cc, Autres pays)": { "currency": "USD", "neuf": 27900, "moins_1_an": 27900, "moins_2_ans": 25100, "moins_3_ans": 22600 }
-        },
-        "JAC": {
-          "JS4 1.5 ESS (1500cc, Autres pays)": { "currency": "USD", "neuf": 14000, "moins_1_an": 14000, "moins_2_ans": 12600, "moins_3_ans": 11340 },
-          "J7 1.5 ESS (1500cc, Autres pays)": { "currency": "USD", "neuf": 11600, "moins_1_an": 11600, "moins_2_ans": 10400, "moins_3_ans": 9400 },
-          "S3 1.5 ESS (1500cc, Autres pays)": { "currency": "USD", "neuf": 13200, "moins_1_an": 13200, "moins_2_ans": 11800, "moins_3_ans": 10700 },
-          "S4 1.5 ESS (1500cc, Autres pays)": { "currency": "USD", "neuf": 10300, "moins_1_an": 10300, "moins_2_ans": 9200, "moins_3_ans": 8300 }
-        },
-        "FORD": {
-          "Mondeo 1.5 ESS (1500cc, Autres pays)": { "currency": "USD", "neuf": 18100, "moins_1_an": 18100, "moins_2_ans": 16300, "moins_3_ans": 14600 },
-          "Raptor 2.0 DSL (2000cc, Europe)": { "currency": "EUR", "neuf": 43900, "moins_1_an": 43900, "moins_2_ans": 39500, "moins_3_ans": 35500 },
-          "Raptor 5.2 ESS (5200cc, Autres pays)": { "currency": "USD", "neuf": 50000, "moins_1_an": 50000, "moins_2_ans": 45000, "moins_3_ans": 40500 },
-          "Tourneo 2.0 DSL (2000cc, Europe)": { "currency": "EUR", "neuf": 26500, "moins_1_an": 26500, "moins_2_ans": 23800, "moins_3_ans": 21400 },
-          "Tourneo 2.0 DSL (2000cc, Autres pays)": { "currency": "USD", "neuf": 26500, "moins_1_an": 26500, "moins_2_ans": 23800, "moins_3_ans": 21400 },
-          "Ranger 3.0 DSL (3000cc, Autres pays)": { "currency": "USD", "neuf": 43200, "moins_1_an": 43200, "moins_2_ans": 38800, "moins_3_ans": 35000 }
-        },
-        "NISSAN": {
-          "Qashqai 1.3 ESS (1300cc, Europe)": { "currency": "EUR", "neuf": 26700, "moins_1_an": 26700, "moins_2_ans": 24000, "moins_3_ans": 21600 },
-          "Qashqai 1.3 ESS (1300cc, Autres pays)": { "currency": "USD", "neuf": 19500, "moins_1_an": 19500, "moins_2_ans": 17500, "moins_3_ans": 15800 },
-          "Sylphy 1.6 ESS (1600cc, Autres pays)": { "currency": "USD", "neuf": 13000, "moins_1_an": 13000, "moins_2_ans": 11700, "moins_3_ans": 10500 },
-          "Patrol 5.6 ESS (5600cc, Autres pays)": { "currency": "USD", "neuf": 67000, "moins_1_an": 67000, "moins_2_ans": 60300, "moins_3_ans": 54200 },
-          "X-Trail 1.5 ESS (1500cc, Europe)": { "currency": "EUR", "neuf": 36200, "moins_1_an": 36200, "moins_2_ans": 32600, "moins_3_ans": 29300 },
-          "Juke 1.0 ESS (1000cc, Europe)": { "currency": "EUR", "neuf": 18800, "moins_1_an": 18800, "moins_2_ans": 16900, "moins_3_ans": 15200 },
-          "Micra 1.0 ESS (1000cc, Europe)": { "currency": "EUR", "neuf": 16600, "moins_1_an": 16600, "moins_2_ans": 14900, "moins_3_ans": 13400 }
-        },
-        "CHANGAN": {
-          "Uni-K 2.0 ESS (2000cc, Autres pays)": { "currency": "USD", "neuf": 22200, "moins_1_an": 22200, "moins_2_ans": 19900, "moins_3_ans": 17900 }
-        },
-        "MITSUBISHI": {
-          "L200 2.4 DSL (2400cc, Autres pays)": { "currency": "USD", "neuf": 23500, "moins_1_an": 23500, "moins_2_ans": 21100, "moins_3_ans": 19000 },
-          "Space Star Selec 1.2 ESS (1200cc, Europe)": { "currency": "EUR", "neuf": 13200, "moins_1_an": 13200, "moins_2_ans": 11800, "moins_3_ans": 10700 }
-        },
-        "SUZUKI": {
-          "Swift 0.8 ESS (800cc, Autres pays)": { "currency": "USD", "neuf": 7500, "moins_1_an": 7500, "moins_2_ans": 6700, "moins_3_ans": 6000 },
-          "Swift 1.2 ESS (1200cc, Autres pays)": { "currency": "USD", "neuf": 8800, "moins_1_an": 8800, "moins_2_ans": 7900, "moins_3_ans": 7100 },
-          "Celerio 0.8 ESS (800cc, Autres pays)": { "currency": "USD", "neuf": 6400, "moins_1_an": 6400, "moins_2_ans": 5700, "moins_3_ans": 5100 },
-          "Celerio 1.0 ESS (1000cc, Autres pays)": { "currency": "USD", "neuf": 6600, "moins_1_an": 6600, "moins_2_ans": 5900, "moins_3_ans": 5300 },
-          "Celerio 1.2 ESS (1200cc, Autres pays)": { "currency": "USD", "neuf": 8800, "moins_1_an": 8800, "moins_2_ans": 7900, "moins_3_ans": 7100 },
-          "Fronx 1.5 ESS (1500cc, Autres pays)": { "currency": "USD", "neuf": 14200, "moins_1_an": 14200, "moins_2_ans": 12800, "moins_3_ans": 11500 },
-          "Jimny 1.5 ESS (1500cc, Autres pays)": { "currency": "USD", "neuf": 14200, "moins_1_an": 14200, "moins_2_ans": 12800, "moins_3_ans": 11500 },
-          "Alto 0.8 ESS (800cc, Autres pays)": { "currency": "USD", "neuf": 7200, "moins_1_an": 7200, "moins_2_ans": 6400, "moins_3_ans": 5800 },
-          "Baleno 1.2 ESS (1200cc, Autres pays)": { "currency": "USD", "neuf": 9800, "moins_1_an": 9800, "moins_2_ans": 8800, "moins_3_ans": 7900 },
-          "Baleno 1.5 ESS (1500cc, Autres pays)": { "currency": "USD", "neuf": 11000, "moins_1_an": 11000, "moins_2_ans": 9900, "moins_3_ans": 8900 },
-          "Dzire 1.2 ESS (1200cc, Autres pays)": { "currency": "USD", "neuf": 8800, "moins_1_an": 8800, "moins_2_ans": 7900, "moins_3_ans": 7100 },
-          "Ertiga 1.5 ESS (1500cc, Autres pays)": { "currency": "USD", "neuf": 10400, "moins_1_an": 10400, "moins_2_ans": 9300, "moins_3_ans": 8400 },
-          "Grand Vitara 1.4 ESS (1400cc, Autres pays)": { "currency": "USD", "neuf": 15600, "moins_1_an": 15600, "moins_2_ans": 14000, "moins_3_ans": 12600 }
-        },
-        "PORSCHE": {
-          "Macan 2.0 ESS (2000cc, Europe)": { "currency": "EUR", "neuf": 59700, "moins_1_an": 59700, "moins_2_ans": 53700, "moins_3_ans": 48300 },
-          "Macan T 2.0 ESS (2000cc, Europe)": { "currency": "EUR", "neuf": 63900, "moins_1_an": 63900, "moins_2_ans": 57500, "moins_3_ans": 51700 },
-          "Cayenne 3.0 ESS (3000cc, Europe)": { "currency": "EUR", "neuf": 69700, "moins_1_an": 69700, "moins_2_ans": 62700, "moins_3_ans": 56400 },
-          "Cayenne 4.0 ESS (4000cc, Europe)": { "currency": "EUR", "neuf": 77100, "moins_1_an": 77100, "moins_2_ans": 69400, "moins_3_ans": 62400 },
-          "718 Boxster 2.0 ESS (2000cc, Europe)": { "currency": "EUR", "neuf": 56000, "moins_1_an": 56000, "moins_2_ans": 50400, "moins_3_ans": 45300 },
-          "992 GTS 3.6 HUB (3600cc, Europe)": { "currency": "EUR", "neuf": 162600, "moins_1_an": 162600, "moins_2_ans": 146300, "moins_3_ans": 131700 },
-          "Cayenne GTS 4.0 ESS (4000cc, Autres pays)": { "currency": "USD", "neuf": 108000, "moins_1_an": 108000, "moins_2_ans": 97200, "moins_3_ans": 87500 }
-        },
-        "MG": {
-          "MG 5 1.5 ESS (1500cc, Autres pays)": { "currency": "USD", "neuf": 9500, "moins_1_an": 9500, "moins_2_ans": 8500, "moins_3_ans": 7700 },
-          "ZS 1.5 ESS (1500cc, Europe)": { "currency": "EUR", "neuf": 14500, "moins_1_an": 14500, "moins_2_ans": 13000, "moins_3_ans": 11700 },
-          "ZS 1.5 ESS (1500cc, Autres pays)": { "currency": "USD", "neuf": 12800, "moins_1_an": 12800, "moins_2_ans": 11500, "moins_3_ans": 10300 },
-          "RX5 1.5 ESS (1500cc, Autres pays)": { "currency": "USD", "neuf": 19000, "moins_1_an": 19000, "moins_2_ans": 17100, "moins_3_ans": 15400 },
-          "MG ONE 1.5 ESS (1500cc, Autres pays)": { "currency": "USD", "neuf": 15500, "moins_1_an": 15500, "moins_2_ans": 13900, "moins_3_ans": 12500 },
-          "MG 6 1.5 ESS (1500cc, Autres pays)": { "currency": "USD", "neuf": 15500, "moins_1_an": 15500, "moins_2_ans": 13900, "moins_3_ans": 12500 },
-          "MG 7 1.5 ESS (1500cc, Autres pays)": { "currency": "USD", "neuf": 15600, "moins_1_an": 15600, "moins_2_ans": 14000, "moins_3_ans": 12600 }
-        },
-        "LAND ROVER": {
-          "Defender 90 P400 ESS (3000cc, Europe)": { "currency": "EUR", "neuf": 67200, "moins_1_an": 67200, "moins_2_ans": 60500, "moins_3_ans": 54400 },
-          "Defender 90 P525 ESS (5000cc, Europe)": { "currency": "EUR", "neuf": 113400, "moins_1_an": 113400, "moins_2_ans": 102000, "moins_3_ans": 91800 },
-          "Defender 90 D200 DSL (3000cc, Europe)": { "currency": "EUR", "neuf": 52900, "moins_1_an": 52900, "moins_2_ans": 47600, "moins_3_ans": 42800 },
-          "Defender 90 D250 DSL (3000cc, Europe)": { "currency": "EUR", "neuf": 56700, "moins_1_an": 56700, "moins_2_ans": 51000, "moins_3_ans": 45900 },
-          "Defender 90 D300 DSL (3000cc, Europe)": { "currency": "EUR", "neuf": 60500, "moins_1_an": 60500, "moins_2_ans": 54400, "moins_3_ans": 49000 },
-          "Defender 110 P400 ESS (3000cc, Europe)": { "currency": "EUR", "neuf": 72000, "moins_1_an": 72000, "moins_2_ans": 64800, "moins_3_ans": 58300 },
-          "Defender 110 P525 ESS (5000cc, Europe)": { "currency": "EUR", "neuf": 116500, "moins_1_an": 116500, "moins_2_ans": 104800, "moins_3_ans": 94300 },
-          "Defender 110 D250 DSL (3000cc, Europe)": { "currency": "EUR", "neuf": 60500, "moins_1_an": 60500, "moins_2_ans": 54400, "moins_3_ans": 49000 },
-          "Defender 110 D300 DSL (3000cc, Europe)": { "currency": "EUR", "neuf": 63600, "moins_1_an": 63600, "moins_2_ans": 57200, "moins_3_ans": 51500 },
-          "Defender 110 P400 HYB (2000cc, Europe)": { "currency": "EUR", "neuf": 69300, "moins_1_an": 69300, "moins_2_ans": 62300, "moins_3_ans": 56100 },
-          "Defender 130 P400 ESS (3000cc, Europe)": { "currency": "EUR", "neuf": 80000, "moins_1_an": 80000, "moins_2_ans": 72000, "moins_3_ans": 64800 },
-          "Defender 130 P400 ESS v2 (3000cc, Europe)": { "currency": "EUR", "neuf": 89300, "moins_1_an": 89300, "moins_2_ans": 80300, "moins_3_ans": 72300 },
-          "Defender 130 D300 DSL (3000cc, Europe)": { "currency": "EUR", "neuf": 84300, "moins_1_an": 84300, "moins_2_ans": 75800, "moins_3_ans": 68300 },
-          "Defender 130 D300 DSL v2 (3000cc, Europe)": { "currency": "EUR", "neuf": 77400, "moins_1_an": 77400, "moins_2_ans": 69600, "moins_3_ans": 62700 },
-          "Defender 130 D300 DSL v3 (3000cc, Europe)": { "currency": "EUR", "neuf": 89300, "moins_1_an": 89300, "moins_2_ans": 80300, "moins_3_ans": 72300 },
-          "Defender 130 P425 ESS (5000cc, Europe)": { "currency": "EUR", "neuf": 115100, "moins_1_an": 115100, "moins_2_ans": 103600, "moins_3_ans": 93200 },
-          "Defender 130 P500 ESS (5000cc, Europe)": { "currency": "EUR", "neuf": 125500, "moins_1_an": 125500, "moins_2_ans": 112900, "moins_3_ans": 101600 },
-          "Defender 130 P500 ESS v2 (5000cc, Europe)": { "currency": "EUR", "neuf": 121100, "moins_1_an": 121100, "moins_2_ans": 109000, "moins_3_ans": 98100 },
-          "Range Rover ESS (4400cc, Europe)": { "currency": "EUR", "neuf": 154900, "moins_1_an": 154900, "moins_2_ans": 139400, "moins_3_ans": 125400 },
-          "Range Rover ESS v2 (4400cc, Europe)": { "currency": "EUR", "neuf": 192300, "moins_1_an": 192300, "moins_2_ans": 173000, "moins_3_ans": 155700 },
-          "Range Rover HYB (3000cc, Europe)": { "currency": "EUR", "neuf": 118600, "moins_1_an": 118600, "moins_2_ans": 106700, "moins_3_ans": 96000 },
-          "Range Rover HYB v2 (3000cc, Europe)": { "currency": "EUR", "neuf": 134600, "moins_1_an": 134600, "moins_2_ans": 121100, "moins_3_ans": 109000 },
-          "Range Rover DSL (3000cc, Europe)": { "currency": "EUR", "neuf": 121900, "moins_1_an": 121900, "moins_2_ans": 109700, "moins_3_ans": 98700 },
-          "Range Rover Sport ESS (4400cc, Europe)": { "currency": "EUR", "neuf": 119600, "moins_1_an": 119600, "moins_2_ans": 107600, "moins_3_ans": 96800 },
-          "Range Rover Sport HYB (3000cc, Europe)": { "currency": "EUR", "neuf": 84200, "moins_1_an": 84200, "moins_2_ans": 75800, "moins_3_ans": 68200 },
-          "Range Rover Sport HYB v2 (3000cc, Europe)": { "currency": "EUR", "neuf": 116200, "moins_1_an": 116200, "moins_2_ans": 104600, "moins_3_ans": 94100 },
-          "Range Rover Sport DSL (3000cc, Europe)": { "currency": "EUR", "neuf": 78100, "moins_1_an": 78100, "moins_2_ans": 70300, "moins_3_ans": 63200 },
-          "Range Rover Sport DSL v2 (3000cc, Europe)": { "currency": "EUR", "neuf": 102500, "moins_1_an": 102500, "moins_2_ans": 92200, "moins_3_ans": 83000 },
-          "Range Rover Evoque ESS (2000cc, Europe)": { "currency": "EUR", "neuf": 54800, "moins_1_an": 54800, "moins_2_ans": 49300, "moins_3_ans": 44400 },
-          "Range Rover Evoque HYB (1500cc, Europe)": { "currency": "EUR", "neuf": 61200, "moins_1_an": 61200, "moins_2_ans": 55100, "moins_3_ans": 49500 },
-          "Range Rover Evoque DSL (2000cc, Europe)": { "currency": "EUR", "neuf": 57100, "moins_1_an": 57100, "moins_2_ans": 51400, "moins_3_ans": 46200 },
-          "Range Rover Velar HYB (2000cc, Europe)": { "currency": "EUR", "neuf": 82000, "moins_1_an": 82000, "moins_2_ans": 73800, "moins_3_ans": 66400 },
-          "Range Rover Velar DSL (2000cc, Europe)": { "currency": "EUR", "neuf": 70500, "moins_1_an": 70500, "moins_2_ans": 63400, "moins_3_ans": 57100 },
-          "Discovery ESS (3000cc, Europe)": { "currency": "EUR", "neuf": 77600, "moins_1_an": 77600, "moins_2_ans": 69800, "moins_3_ans": 62800 },
-          "Discovery DSL (3000cc, Europe)": { "currency": "EUR", "neuf": 77600, "moins_1_an": 77600, "moins_2_ans": 69800, "moins_3_ans": 62800 },
-          "Discovery Sport ESS (2000cc, Europe)": { "currency": "EUR", "neuf": 44600, "moins_1_an": 44600, "moins_2_ans": 40100, "moins_3_ans": 36100 },
-          "Discovery Sport HYB (1500cc, Europe)": { "currency": "EUR", "neuf": 49100, "moins_1_an": 49100, "moins_2_ans": 44200, "moins_3_ans": 39700 },
-          "Discovery Sport DSL (2000cc, Europe)": { "currency": "EUR", "neuf": 48400, "moins_1_an": 48400, "moins_2_ans": 43500, "moins_3_ans": 39200 }
-        },
-        "DFSK": {
-          "Glory 1.5 ESS (1500cc, Autres pays)": { "currency": "USD", "neuf": 7200, "moins_1_an": 7200, "moins_2_ans": 6500, "moins_3_ans": 5800 },
-          "Fengon 600 1.5 ESS (1500cc, Autres pays)": { "currency": "USD", "neuf": 13300, "moins_1_an": 13300, "moins_2_ans": 11900, "moins_3_ans": 10700 }
-        },
-        "KAIYI": {
-          "X7 1.6 ESS (1600cc, Autres pays)": { "currency": "USD", "neuf": 14500, "moins_1_an": 14500, "moins_2_ans": 13000, "moins_3_ans": 11700 },
-          "X3 Pro 1.6 ESS (1600cc, Autres pays)": { "currency": "USD", "neuf": 9900, "moins_1_an": 9900, "moins_2_ans": 8900, "moins_3_ans": 8000 },
-          "Station 1.6 ESS (1600cc, Autres pays)": { "currency": "USD", "neuf": 9900, "moins_1_an": 9900, "moins_2_ans": 8900, "moins_3_ans": 8000 }
-        }
-      }
-    };
-
-    let argusData = fallbackArgus;
-    let lang = "fr";
-    const el = (id) => document.getElementById(id);
-
-    const i18n = {
-      fr: {
-        top_location: "Euro Cars Export · Tijelabine, Boumerdès, Algérie",
-        brand_sub: "Importation & Simulateur de Douane Algérie",
-        hero_eyebrow: "Valeur Argus automatique & accompagnement complet",
-        hero_title: "Simulateur de droits de douane Algérie",
-        hero_desc: "Sélectionnez votre véhicule : la valeur Argus est renseignée automatiquement selon notre grille mise à jour, sans saisie manuelle.",
-        badge_1: "✓ Argus automatique", badge_2: "✓ Bureau officiel à Tijelabine", badge_3: "✓ Devis instantané WhatsApp / PDF",
-        step1_title: "Choisissez votre véhicule", step2_title: "Âge et régime de douane",
-        lbl_brand: "Marque", lbl_model: "Modèle", lbl_fuel: "Énergie", lbl_cc: "Cylindrée (cm³)",
-        fuel_ess: "Essence", fuel_die: "Diesel",
-        argus_lbl: "Valeur Argus automatique (non modifiable)",
-        lbl_age: "Âge / Année", age_new: "Neuf (2026)", age_y1: "Occasion < 1 an (-10%)", age_y2: "Occasion < 2 ans (-20%)", age_y3: "Occasion < 3 ans (-30%)",
-        lbl_regime: "Régime de dédouanement", reg_aiv: "Normal (AIV)", reg_ccr: "Changement de résidence (CCR)", reg_moudj: "Licence moudjahid", reg_hand: "Licence handicapé (100 %)",
-        rates_title: "Taux officiel & frais de dossier", lbl_rate_off: "Taux de change officiel (1 € en DA)", lbl_rate_usd: "Taux de change officiel (1 $ en DA)", lbl_ship: "Fret / Transport (€)", lbl_fee: "Commission / Dossier (€)",
-        res_title: "Votre estimation", res_total_customs: "Droits de douane + TVN estimés",
-        bd_argus: "Valeur Argus retenue", bd_rate: "Taux appliqué", bd_duties: "Droits de douane", bd_tvn: "Taxe véhicule neuf (TVN)", bd_ship_fee: "Fret + Commission", bd_global: "Total estimé (taux officiel)",
-        disclaimer: "Valeur Argus chargée depuis argus.json (avec secours local). Hors frais de transitaire, port et expertise en Algérie.",
-        btn_wa: "Demander un devis sur WhatsApp", btn_copy: "Copier le devis", btn_print: "Imprimer / PDF",
-        sec_trust: "Pourquoi choisir Euro Cars Export ?",
-        tr1_t: "Grille Argus sans manipulation", tr1_p: "La valeur de référence s'affiche automatiquement selon le modèle choisi pour garantir une base claire.",
-        tr2_t: "Accompagnement de A à Z", tr2_p: "Sélection du véhicule, suivi d'expédition et préparation des documents jusqu'à la livraison.",
-        tr3_t: "Présence à Tijelabine", tr3_p: "Équipe disponible à Boumerdès pour confirmer votre dossier et l'état réel du véhicule."
-      },
-      ar: {
-        top_location: "Euro Cars Export · تيجلابين، بومرداس، الجزائر",
-        brand_sub: "الاستيراد وحاسبة الجمركة للجزائر",
-        hero_eyebrow: "قيمة Argus تلقائية ومرافقة كاملة",
-        hero_title: "محاكي حقوق الجمارك للسيارات في الجزائر",
-        hero_desc: "اختر السيارة: يتم تعبئة قيمة Argus تلقائياً وفق الجدول المحدّث دون أي كتابة يدوية من الزبون.",
-        badge_1: "✓ Argus تلقائي", badge_2: "✓ مقر رسمي في تيجلابين", badge_3: "✓ عرض سعر فوري واتساب / PDF",
-        step1_title: "اختر السيارة", step2_title: "العمر ونظام الجمركة",
-        lbl_brand: "العلامة", lbl_model: "الموديل", lbl_fuel: "الوقود", lbl_cc: "سعة المحرك (cm³)",
-        fuel_ess: "بنزين", fuel_die: "ديزل",
-        argus_lbl: "قيمة Argus التلقائية (غير قابلة للتعديل)",
-        lbl_age: "العمر / السنة", age_new: "جديدة (2026)", age_y1: "مستعملة < سنة (-10%)", age_y2: "مستعملة < سنتين (-20%)", age_y3: "مستعملة < 3 سنوات (-30%)",
-        lbl_regime: "نظام الجمركة", reg_aiv: "النظام العادي (AIV)", reg_ccr: "تغيير الإقامة (CCR)", reg_moudj: "رخصة مجاهد", reg_hand: "رخصة ذوي الاحتياجات (100%)",
-        rates_title: "السعر الرسمي ومصاريف الملف", lbl_rate_off: "سعر الصرف الرسمي (1 € بالدينار)", lbl_rate_usd: "سعر الصرف الرسمي (1 $ بالدينار)", lbl_ship: "الشحن / النقل (€)", lbl_fee: "العمولة / الملف (€)",
-        res_title: "التقدير الخاص بك", res_total_customs: "حقوق الجمارك + TVN المقدرة",
-        bd_argus: "قيمة Argus المعتمدة", bd_rate: "النسبة المطبقة", bd_duties: "حقوق الجمارك", bd_tvn: "ضريبة المركبة الجديدة (TVN)", bd_ship_fee: "الشحن + العمولة", bd_global: "الإجمالي المقدر (بالسعر الرسمي)",
-        disclaimer: "قيمة Argus محمّلة من argus.json (مع نسخة احتياطية داخلية)، خارج أتعاب العبور والميناء والخبرة في الجزائر.",
-        btn_wa: "اطلب عرض سعر عبر واتساب", btn_copy: "نسخ عرض السعر", btn_print: "طباعة / PDF",
-        sec_trust: "لماذا تختار Euro Cars Export؟",
-        tr1_t: "جدول Argus بدون تدخل", tr1_p: "تظهر القيمة المرجعية تلقائياً حسب الموديل لضمان وضوح التسعير أمام الزبون.",
-        tr2_t: "مرافقة من البداية إلى التسليم", tr2_p: "اختيار المركبة، متابعة الشحن وتجهيز الملف حتى الاستلام.",
-        tr3_t: "حضور فعلي في تيجلابين", tr3_p: "فريقنا في بومرداس يتابع طلبك ويؤكد البيانات الفعلية للسيارة."
-      }
-    };
-
-    const fmt = (n) => Math.round(n).toLocaleString("fr-FR");
-
-    function getDepreciationFactor(age) {
-      if (age === "y1") return 0.90;
-      if (age === "y2") return 0.80;
-      if (age === "y3") return 0.70;
-      return 1;
-    }
-
-    function resolveEntryValue(entry, age) {
-      if (typeof entry === "number") {
-        return { value: entry * getDepreciationFactor(age), currency: "EUR" };
-      }
-      const keyMap = { new: "neuf", y1: "moins_1_an", y2: "moins_2_ans", y3: "moins_3_ans" };
-      const key = keyMap[age] || "neuf";
-      const val = entry[key] ?? entry.neuf ?? 0;
-      return { value: Number(val) || 0, currency: entry.currency || "EUR" };
-    }
-
-    function getTVN(fuel, cc, isNew, regime) {
-      if (!isNew || regime === "ccr" || regime === "moudjahid") return 0;
-      if (fuel === "essence") {
-        if (cc <= 800) return 100000;
-        if (cc <= 1600) return 150000;
-        if (cc <= 1800) return 250000;
-        if (cc <= 2000) return 450000;
-        if (cc <= 2500) return 1200000;
-        return 1600000;
-      }
-      if (cc <= 1200) return 100000;
-      if (cc <= 1600) return 250000;
-      if (cc <= 2000) return 400000;
-      if (cc <= 2500) return 1500000;
-      return 2500000;
-    }
-
-    function populateBrands() {
-      const brandSel = el("brand");
-      const currentBrand = brandSel.value;
-      brandSel.innerHTML = "";
-      const brands = Object.keys(argusData.catalog || {});
-      brands.forEach((b) => {
-        const opt = document.createElement("option");
-        opt.value = b;
-        opt.textContent = b;
-        brandSel.appendChild(opt);
-      });
-      if (currentBrand && brands.includes(currentBrand)) {
-        brandSel.value = currentBrand;
-      }
-      populateModels();
-    }
-
-    function populateModels() {
-      const brand = el("brand").value;
-      const modelSel = el("model");
-      modelSel.innerHTML = "";
-      const models = argusData.catalog[brand] || {};
-      Object.keys(models).forEach((m) => {
-        const opt = document.createElement("option");
-        opt.value = m;
-        opt.textContent = m;
-        modelSel.appendChild(opt);
-      });
-      calculate();
-    }
-
-    function calculate() {
-      const brand = el("brand").value;
-      const model = el("model").value;
-      const fuel = el("fuel").value;
-      const cc = Number(el("cc").value);
-      const age = el("age").value;
-      const isNew = age === "new";
-      const regime = el("regime").value;
-      const rateEur = Math.max(1, Number(el("rateOfficial").value) || 149);
-      const rateUsd = Math.max(1, Number(el("rateOfficialUsd").value) || 136);
-      const shipEur = Math.max(0, Number(el("shippingEur").value) || 0);
-      const feeEur = Math.max(0, Number(el("feeEur").value) || 0);
-
-      const entry = argusData.catalog?.[brand]?.[model];
-      const { value: argusEur, currency } = entry ? resolveEntryValue(entry, age) : { value: 18000, currency: "EUR" };
-      const symbol = currency === "USD" ? "$" : "€";
-      const fxRate = currency === "USD" ? rateUsd : rateEur;
-
-      let dutyRate = 0.40;
-      if (regime === "handicape") {
-        dutyRate = 0;
-      } else if (regime === "aiv") {
-        dutyRate = isNew
-          ? ((fuel === "essence" && cc > 1800) || (fuel === "diesel" && cc > 2000) ? 1.52 : 0.40)
-          : (cc > 1800 ? 1.22 : 0.20);
-      } else if (regime === "ccr") {
-        dutyRate = 0.04;
-      } else {
-        dutyRate = 0.03;
-      }
-
-      const dutiesDa = argusEur * fxRate * dutyRate;
-      const tvnDa = regime === "handicape" ? 0 : getTVN(fuel, cc, isNew, regime);
-      const totalCustomsDa = dutiesDa + tvnDa;
-      const globalDa = ((argusEur + shipEur + feeEur) * fxRate) + totalCustomsDa;
-
-      el("argusAutoDisplay").textContent = `${fmt(argusEur)} ${symbol}`;
-      el("argusUpdateBadge").textContent = `${lang === "ar" ? "تحديث" : "MAJ"} : ${argusData.updatedAt || "2025"}`;
-      el("vehicleTag").textContent = `${brand} ${model}`;
-      el("pillOfficial").textContent = `${lang === "ar" ? "السعر الرسمي" : "Taux officiel"} : 1 € = ${rateEur} DA · 1 $ = ${rateUsd} DA`;
-
-      el("customsTotalDa").textContent = `${fmt(totalCustomsDa)} DA`;
-      const millions = (totalCustomsDa / 10000).toFixed(1).replace(".", ",");
-      el("customsMillions").textContent = lang === "ar" ? `${millions} مليون سنتيم` : `${millions} millions de centimes`;
-
-      el("bdArgus").textContent = `${fmt(argusEur)} ${symbol}`;
-      el("bdRate").textContent = `${Math.round(dutyRate * 100)} %`;
-      el("bdDuties").textContent = `${fmt(dutiesDa)} DA`;
-      el("bdTvn").textContent = `${fmt(tvnDa)} DA`;
-      el("bdShipFee").textContent = `${fmt(shipEur + feeEur)} ${symbol}`;
-      el("bdGlobal").textContent = `${fmt(globalDa)} DA`;
-    }
-
-    async function loadExternalArgus() {
-      try {
-        const res = await fetch("./argus.json", { cache: "no-store" });
-        if (!res.ok) return;
-        const json = await res.json();
-        if (json && json.catalog && Object.keys(json.catalog).length > 0) {
-          argusData = json;
-          populateBrands();
-        }
-      } catch (_) {}
-    }
-
-    function buildQuoteText() {
-      return `Euro Cars Export — Devis indicatif\n` +
-        `Véhicule : ${el("vehicleTag").textContent}\n` +
-        `Régime : ${el("regime").selectedOptions[0].textContent}\n` +
-        `Argus auto : ${el("bdArgus").textContent}\n` +
-        `Douane + TVN : ${el("customsTotalDa").textContent} (${el("customsMillions").textContent})\n` +
-        `Total estimé : ${el("bdGlobal").textContent}`;
-    }
-
-    function applyLang(nextLang) {
-      lang = nextLang;
-      document.documentElement.lang = lang;
-      document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
-      el("langToggle").textContent = lang === "ar" ? "Français" : "العربية";
-      document.querySelectorAll("[data-i18n]").forEach((node) => {
-        const key = node.getAttribute("data-i18n");
-        if (i18n[lang][key]) node.textContent = i18n[lang][key];
-      });
-      calculate();
-    }
-
-    el("brand").addEventListener("change", populateModels);
-    ["model", "fuel", "cc", "age", "regime", "rateOfficial", "rateOfficialUsd", "shippingEur", "feeEur"]
-      .forEach((id) => el(id).addEventListener("input", calculate));
-    el("langToggle").addEventListener("click", () => applyLang(lang === "fr" ? "ar" : "fr"));
-    el("btnWhatsapp").addEventListener("click", () => {
-      window.open(`https://wa.me/?text=${encodeURIComponent(buildQuoteText())}`, "_blank");
-    });
-    el("btnCopy").addEventListener("click", async () => {
-      try {
-        await navigator.clipboard.writeText(buildQuoteText());
-        el("btnCopy").textContent = lang === "ar" ? "تم النسخ ✓" : "Copié ✓";
-        setTimeout(() => applyLang(lang), 1800);
-      } catch (_) {}
-    });
-
-    populateBrands();
-    applyLang("fr");
-    loadExternalArgus();
-
-    if ("serviceWorker" in navigator) {
-      window.addEventListener("load", () => {
-        navigator.serviceWorker.register("/Euro-Cars-Calcu-/sw.js").catch(() => {});
-      });
-    }
-  </script>
-</body>
-</html>
+          "RAV4 2.0 ESS (2000cc, Autres pays
