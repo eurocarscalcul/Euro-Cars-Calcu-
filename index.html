@@ -927,11 +927,13 @@
 
     const ARGUS_MARKUP = 600;
     const RATE_STORAGE_KEY = "eurocars_last_rates_v1";
+    const RATE_POLL_MS = 60 * 1000;
     let argusData = fallbackArgus;
     let lang = "fr";
     let isManualRateOverride = false;
     let lastRateSource = "Auto";
     let toastTimer = null;
+    let isFetchingRates = false;
     const el = (id) => document.getElementById(id);
 
     const i18n = {
@@ -1041,23 +1043,37 @@
       calculate();
     }
 
-    function applyFetchedRates(eur, usd, sourceLabel) {
+    function applyFetchedRates(eur, usd, sourceLabel, metaStamp = "") {
       const eurNorm = Number(eur.toFixed(2));
       const usdNorm = Number(usd.toFixed(2));
+      const fingerprint = `${eurNorm}|${usdNorm}|${metaStamp}`;
       let prev = null;
       try {
         prev = JSON.parse(localStorage.getItem(RATE_STORAGE_KEY) || "null");
       } catch (_) {}
 
-      const changed = !prev || prev.eur !== eurNorm || prev.usd !== usdNorm;
+      const valuesChanged = !prev || prev.eur !== eurNorm || prev.usd !== usdNorm;
+      const stampChanged = !prev || prev.fingerprint !== fingerprint;
       try {
-        localStorage.setItem(RATE_STORAGE_KEY, JSON.stringify({ eur: eurNorm, usd: usdNorm, at: Date.now() }));
+        localStorage.setItem(
+          RATE_STORAGE_KEY,
+          JSON.stringify({ eur: eurNorm, usd: usdNorm, fingerprint, at: Date.now() })
+        );
       } catch (_) {}
 
-      isManualRateOverride = false;
-      setRateInputs(eurNorm, usdNorm, changed ? (lang === "ar" ? `تغيّر · ${sourceLabel}` : `Mis à jour · ${sourceLabel}`) : sourceLabel, changed);
+      if (isManualRateOverride && !valuesChanged) {
+        lastRateSource = sourceLabel;
+        el("rateSyncStatus").textContent = `${lang === "ar" ? "يدوي" : "Manuel"} · ${formatCheckTime()}`;
+        return;
+      }
 
-      if (changed) {
+      isManualRateOverride = false;
+      const statusLabel = valuesChanged
+        ? (lang === "ar" ? `تغيّر · ${sourceLabel}` : `Mis à jour · ${sourceLabel}`)
+        : sourceLabel;
+      setRateInputs(eurNorm, usdNorm, statusLabel, valuesChanged || stampChanged);
+
+      if (valuesChanged) {
         showRateToast(
           lang === "ar"
             ? `تم تحديث سعر الصرف: 1 € = ${fmtDecimal(eurNorm, 2)} DA · 1 $ = ${fmtDecimal(usdNorm, 2)} DA`
@@ -1174,34 +1190,43 @@
     }
 
     async function fetchLiveRates(force = false) {
+      if (isFetchingRates) return;
       if (isManualRateOverride && !force) return;
+      isFetchingRates = true;
       const cacheBust = `t=${Date.now()}`;
 
       try {
-        const repoRes = await fetch(`./rates.json?${cacheBust}`, { cache: "no-store" });
-        if (repoRes.ok) {
-          const r = await repoRes.json();
-          const eur = parseDecimal(r.eur_dzd ?? r.EUR, 0);
-          const usd = parseDecimal(r.usd_dzd ?? r.USD, 0);
-          if (eur > 0 && usd > 0) {
-            applyFetchedRates(eur, usd, r.updatedAt ? `rates.json · ${r.updatedAt}` : "rates.json");
-            return;
+        try {
+          const repoRes = await fetch(`./rates.json?${cacheBust}`, { cache: "no-store" });
+          if (repoRes.ok) {
+            const r = await repoRes.json();
+            const eur = parseDecimal(r.eur_dzd ?? r.EUR, 0);
+            const usd = parseDecimal(r.usd_dzd ?? r.USD, 0);
+            if (eur > 0 && usd > 0) {
+              const stamp = String(r.updatedAt || repoRes.headers.get("last-modified") || repoRes.headers.get("etag") || "");
+              const label = r.source ? `${r.source}` : "rates.json";
+              applyFetchedRates(eur, usd, stamp ? `${label} · ${stamp}` : label, stamp);
+              return;
+            }
           }
-        }
-      } catch (_) {}
+        } catch (_) {}
 
-      try {
-        const apiRes = await fetch(`https://open.er-api.com/v6/latest/DZD?${cacheBust}`, { cache: "no-store" });
-        if (!apiRes.ok) return;
-        const data = await apiRes.json();
-        const dzdToEur = Number(data?.rates?.EUR);
-        const dzdToUsd = Number(data?.rates?.USD);
-        if (dzdToEur > 0 && dzdToUsd > 0) {
-          const eurDzd = 1 / dzdToEur;
-          const usdDzd = 1 / dzdToUsd;
-          applyFetchedRates(eurDzd, usdDzd, lang === "ar" ? "تلقائي (احتياطي)" : "Auto (secours)");
-        }
-      } catch (_) {}
+        try {
+          const apiRes = await fetch(`https://open.er-api.com/v6/latest/DZD?${cacheBust}`, { cache: "no-store" });
+          if (!apiRes.ok) return;
+          const data = await apiRes.json();
+          const dzdToEur = Number(data?.rates?.EUR);
+          const dzdToUsd = Number(data?.rates?.USD);
+          if (dzdToEur > 0 && dzdToUsd > 0) {
+            const eurDzd = 1 / dzdToEur;
+            const usdDzd = 1 / dzdToUsd;
+            const stamp = String(data?.time_last_update_utc || "");
+            applyFetchedRates(eurDzd, usdDzd, lang === "ar" ? "تلقائي (احتياطي)" : "Auto (secours)", stamp);
+          }
+        } catch (_) {}
+      } finally {
+        isFetchingRates = false;
+      }
     }
 
     async function loadExternalArgus() {
@@ -1246,17 +1271,18 @@
     });
     el("btnRefreshRates").addEventListener("click", () => fetchLiveRates(true));
     el("langToggle").addEventListener("click", () => applyLang(lang === "fr" ? "ar" : "fr"));
+    window.addEventListener("online", () => fetchLiveRates(true));
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "visible" && !isManualRateOverride) {
-        fetchLiveRates(false);
+        fetchLiveRates(true);
       }
     });
 
     populateBrands();
     applyLang("fr");
     loadExternalArgus();
-    fetchLiveRates(false);
-    setInterval(() => fetchLiveRates(false), 15 * 60 * 1000);
+    fetchLiveRates(true);
+    setInterval(() => fetchLiveRates(false), RATE_POLL_MS);
 
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
