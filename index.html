@@ -925,7 +925,6 @@
       }
     };
 
-    const ARGUS_MARKUP = 600;
     const RATE_STORAGE_KEY = "eurocars_last_rates_v1";
     const RATE_POLL_MS = 60 * 1000;
     let argusData = fallbackArgus;
@@ -1084,34 +1083,18 @@
 
     function resolveEntryValue(entry, age) {
       if (typeof entry === "number") {
-        return { value: entry > 0 ? entry + ARGUS_MARKUP : 0, currency: "EUR" };
+        return { value: entry > 0 ? entry : 0, currency: "EUR" };
       }
       const keyMap = { new: "neuf", y1: "moins_1_an", y2: "moins_2_ans", y3: "moins_3_ans" };
       const key = keyMap[age] || "neuf";
       const val = entry[key] ?? entry.neuf ?? 0;
       const baseVal = Number(val) || 0;
-      return { value: baseVal > 0 ? baseVal + ARGUS_MARKUP : 0, currency: entry.currency || "EUR" };
+      return { value: baseVal > 0 ? baseVal : 0, currency: entry.currency || "EUR" };
     }
 
-    function addArgusMarkup(dataset) {
+    function normalizeArgusDataset(dataset) {
       if (!dataset || !dataset.catalog) return dataset;
-      const cloned = JSON.parse(JSON.stringify(dataset));
-      if (cloned._markupApplied) return cloned;
-      Object.values(cloned.catalog).forEach((models) => {
-        Object.entries(models).forEach(([modelName, entry]) => {
-          if (typeof entry === "number") {
-            models[modelName] = entry + ARGUS_MARKUP;
-          } else if (entry && typeof entry === "object") {
-            ["neuf", "moins_1_an", "moins_2_ans", "moins_3_ans"].forEach((k) => {
-              if (typeof entry[k] === "number" && entry[k] > 0) {
-                entry[k] += ARGUS_MARKUP;
-              }
-            });
-          }
-        });
-      });
-      cloned._markupApplied = true;
-      return cloned;
+      return JSON.parse(JSON.stringify(dataset));
     }
 
     function populateBrands() {
@@ -1157,7 +1140,7 @@
       const rateUsd = parseDecimal(el("rateOfficialUsd").value, 136);
 
       const entry = argusData.catalog?.[brand]?.[model];
-      const { value: argusVal, currency } = entry ? resolveEntryValue(entry, age) : { value: 18000 + ARGUS_MARKUP, currency: "EUR" };
+      const { value: argusVal, currency } = entry ? resolveEntryValue(entry, age) : { value: 18000, currency: "EUR" };
       const symbol = currency === "USD" ? "$" : "€";
       const fxRate = currency === "USD" ? rateUsd : rateEur;
 
@@ -1235,7 +1218,7 @@
         if (!res.ok) return;
         const json = await res.json();
         if (json && json.catalog && Object.keys(json.catalog).length > 0) {
-          argusData = addArgusMarkup(json);
+          argusData = normalizeArgusDataset(json);
           populateBrands();
         }
       } catch (_) {}
