@@ -435,9 +435,9 @@
             <label for="age" data-i18n="lbl_age">Âge / Année</label>
             <select id="age">
               <option value="new" data-i18n="age_new">Neuf (2026)</option>
-              <option value="y1" data-i18n="age_y1">Occasion &lt; 1 an (-10%)</option>
-              <option value="y2" data-i18n="age_y2">Occasion &lt; 2 ans (-20%)</option>
-              <option value="y3" data-i18n="age_y3">Occasion &lt; 3 ans (-30%)</option>
+              <option value="y1" data-i18n="age_y1">Occasion &lt; 1 an</option>
+              <option value="y2" data-i18n="age_y2">Occasion &lt; 2 ans</option>
+              <option value="y3" data-i18n="age_y3">Occasion &lt; 3 ans</option>
             </select>
           </div>
           <div class="field">
@@ -947,7 +947,7 @@
         lbl_brand: "Marque", lbl_model: "Modèle", lbl_fuel: "Énergie", lbl_cc: "Cylindrée (cm³)",
         fuel_ess: "Essence", fuel_die: "Diesel",
         argus_lbl: "Valeur Argus automatique (non modifiable)",
-        lbl_age: "Âge / Année", age_new: "Neuf (2026)", age_y1: "Occasion < 1 an (-10%)", age_y2: "Occasion < 2 ans (-20%)", age_y3: "Occasion < 3 ans (-30%)",
+        lbl_age: "Âge / Année", age_new: "Neuf (2026)", age_y1: "Occasion < 1 an", age_y2: "Occasion < 2 ans", age_y3: "Occasion < 3 ans",
         lbl_regime: "Régime de dédouanement", reg_aiv: "Normal (AIV)", reg_ccr: "Changement de résidence (CCR)", reg_moudj: "Licence moudjahid", reg_hand: "Licence handicapé (100 %)",
         rates_title: "Taux officiel", btn_refresh_rates: "Actualiser",
         lbl_rate_off: "Taux de change officiel<br />(1 € en DA)", lbl_rate_usd: "Taux de change officiel<br />(1 $ en DA)",
@@ -978,7 +978,7 @@
         lbl_brand: "العلامة", lbl_model: "الموديل", lbl_fuel: "الوقود", lbl_cc: "سعة المحرك (cm³)",
         fuel_ess: "بنزين", fuel_die: "ديزل",
         argus_lbl: "قيمة Argus التلقائية (غير قابلة للتعديل)",
-        lbl_age: "العمر / السنة", age_new: "جديدة (2026)", age_y1: "مستعملة < سنة (-10%)", age_y2: "مستعملة < سنتين (-20%)", age_y3: "مستعملة < 3 سنوات (-30%)",
+        lbl_age: "العمر / السنة", age_new: "جديدة (2026)", age_y1: "مستعملة < سنة", age_y2: "مستعملة < سنتين", age_y3: "مستعملة < 3 سنوات",
         lbl_regime: "نظام الجمركة", reg_aiv: "النظام العادي (AIV)", reg_ccr: "تغيير الإقامة (CCR)", reg_moudj: "رخصة مجاهد", reg_hand: "رخصة ذوي الاحتياجات (100%)",
         rates_title: "السعر الرسمي", btn_refresh_rates: "تحديث",
         lbl_rate_off: "سعر الصرف الرسمي<br />(1 € بالدينار)", lbl_rate_usd: "سعر الصرف الرسمي<br />(1 $ بالدينار)",
@@ -1067,16 +1067,9 @@
       }
     }
 
-    function getDepreciationFactor(age) {
-      if (age === "y1") return 0.90;
-      if (age === "y2") return 0.80;
-      if (age === "y3") return 0.70;
-      return 1;
-    }
-
     function resolveEntryValue(entry, age) {
       if (typeof entry === "number") {
-        return { value: (entry * getDepreciationFactor(age)) + ARGUS_MARKUP, currency: "EUR" };
+        return { value: entry > 0 ? entry + ARGUS_MARKUP : 0, currency: "EUR" };
       }
       const keyMap = { new: "neuf", y1: "moins_1_an", y2: "moins_2_ans", y3: "moins_3_ans" };
       const key = keyMap[age] || "neuf";
@@ -1088,6 +1081,7 @@
     function addArgusMarkup(dataset) {
       if (!dataset || !dataset.catalog) return dataset;
       const cloned = JSON.parse(JSON.stringify(dataset));
+      if (cloned._markupApplied) return cloned;
       Object.values(cloned.catalog).forEach((models) => {
         Object.entries(models).forEach(([modelName, entry]) => {
           if (typeof entry === "number") {
@@ -1101,6 +1095,7 @@
           }
         });
       });
+      cloned._markupApplied = true;
       return cloned;
     }
 
