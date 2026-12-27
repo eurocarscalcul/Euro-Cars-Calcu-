@@ -461,11 +461,11 @@
           </div>
           <div class="form-grid" style="margin-bottom:0;">
             <div class="field">
-              <label for="rateOfficial" data-i18n="lbl_rate_off">Taux de change officiel (1 € en DA)</label>
+              <label for="rateOfficial" data-i18n="lbl_rate_off">Taux de change officiel<br />(1 € en DA)</label>
               <input type="text" inputmode="decimal" id="rateOfficial" value="149,00" />
             </div>
             <div class="field">
-              <label for="rateOfficialUsd" data-i18n="lbl_rate_usd">Taux de change officiel (1 $ en DA)</label>
+              <label for="rateOfficialUsd" data-i18n="lbl_rate_usd">Taux de change officiel<br />(1 $ en DA)</label>
               <input type="text" inputmode="decimal" id="rateOfficialUsd" value="136,00" />
             </div>
           </div>
@@ -950,7 +950,7 @@
         lbl_age: "Âge / Année", age_new: "Neuf (2026)", age_y1: "Occasion < 1 an (-10%)", age_y2: "Occasion < 2 ans (-20%)", age_y3: "Occasion < 3 ans (-30%)",
         lbl_regime: "Régime de dédouanement", reg_aiv: "Normal (AIV)", reg_ccr: "Changement de résidence (CCR)", reg_moudj: "Licence moudjahid", reg_hand: "Licence handicapé (100 %)",
         rates_title: "Taux officiel", btn_refresh_rates: "Actualiser",
-        lbl_rate_off: "Taux de change officiel (1 € en DA)", lbl_rate_usd: "Taux de change officiel (1 $ en DA)",
+        lbl_rate_off: "Taux de change officiel<br />(1 € en DA)", lbl_rate_usd: "Taux de change officiel<br />(1 $ en DA)",
         res_title: "Votre estimation", res_total_customs: "Droits de douane estimés",
         bd_argus: "Valeur Argus retenue", bd_rate: "Taux appliqué", bd_duties: "Droits de douane",
         tvn_title: "Taxe véhicule neuf (TVN)",
@@ -981,7 +981,7 @@
         lbl_age: "العمر / السنة", age_new: "جديدة (2026)", age_y1: "مستعملة < سنة (-10%)", age_y2: "مستعملة < سنتين (-20%)", age_y3: "مستعملة < 3 سنوات (-30%)",
         lbl_regime: "نظام الجمركة", reg_aiv: "النظام العادي (AIV)", reg_ccr: "تغيير الإقامة (CCR)", reg_moudj: "رخصة مجاهد", reg_hand: "رخصة ذوي الاحتياجات (100%)",
         rates_title: "السعر الرسمي", btn_refresh_rates: "تحديث",
-        lbl_rate_off: "سعر الصرف الرسمي (1 € بالدينار)", lbl_rate_usd: "سعر الصرف الرسمي (1 $ بالدينار)",
+        lbl_rate_off: "سعر الصرف الرسمي<br />(1 € بالدينار)", lbl_rate_usd: "سعر الصرف الرسمي<br />(1 $ بالدينار)",
         res_title: "التقدير الخاص بك", res_total_customs: "حقوق الجمارك المقدرة",
         bd_argus: "قيمة Argus المعتمدة", bd_rate: "النسبة المطبقة", bd_duties: "حقوق الجمارك",
         tvn_title: "ضريبة المركبة الجديدة (TVN)",
@@ -1229,7 +1229,13 @@
       el("langToggle").textContent = lang === "ar" ? "Français" : "العربية";
       document.querySelectorAll("[data-i18n]").forEach((node) => {
         const key = node.getAttribute("data-i18n");
-        if (i18n[lang][key]) node.textContent = i18n[lang][key];
+        const val = i18n[lang][key];
+        if (!val) return;
+        if (key === "lbl_rate_off" || key === "lbl_rate_usd") {
+          node.innerHTML = val;
+        } else {
+          node.textContent = val;
+        }
       });
       el("rateSyncStatus").textContent = `${isManualRateOverride ? (lang === "ar" ? "يدوي" : "Manuel") : lastRateSource} · ${formatCheckTime()}`;
       calculate();
