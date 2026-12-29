@@ -46,6 +46,7 @@
     .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; }
     .card-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
     .card h2 { font-size: 1.05rem; }
+    .search-box { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
     .grid-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; margin-bottom: 10px; }
     .pair { display: flex; gap: 4px; }
     .pair input { flex: 1; min-width: 0; }
@@ -73,7 +74,7 @@
       <div class="controls">
         <label for="monthPicker">Mois :</label>
         <input type="month" id="monthPicker" />
-        <button class="ghost" id="btnSeedCatalog" type="button">Charger catalogue initial</button>
+        <button class="ghost" id="btnSeedCatalog" type="button">Charger catalogue complet</button>
         <button class="ghost" id="btnExport" type="button">Exporter JSON</button>
         <label class="ghost" style="padding:8px 11px;border-radius:9px;cursor:pointer;">
           Importer JSON
@@ -114,7 +115,11 @@
       <section class="card">
         <div class="card-head">
           <h2>Véhicules du mois</h2>
-          <input id="carSearch" placeholder="Rechercher marque, modèle ou VIN..." style="min-width:220px;" />
+          <div class="search-box">
+            <input id="carSearch" placeholder="Rechercher marque, modèle ou VIN..." style="min-width:220px;" />
+            <button class="secondary" id="btnSearchCar" type="button">Rechercher</button>
+            <button class="ghost" id="btnClearSearch" type="button">Réinitialiser</button>
+          </div>
         </div>
 
         <div class="grid-form">
@@ -205,7 +210,31 @@
         "A1 1.0 ESS (1000cc, Europe)": { "currency": "EUR", "neuf": 22400 },
         "SQ8 4.0 ESS (4000cc, Europe)": { "currency": "EUR", "neuf": 112000 },
         "A4 2.0 DSL (2000cc, Europe)": { "currency": "EUR", "neuf": 38200 },
-        "A7 2.0 DSL (2000cc, Europe)": { "currency": "EUR", "neuf": 62200 }
+        "A7 2.0 DSL (2000cc, Europe)": { "currency": "EUR", "neuf": 62200 },
+        "Q3 1.5 ESS (1500cc, Europe)": { "currency": "EUR", "neuf": 33900 },
+        "Q3 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 22700 },
+        "Q3 2.5 ESS (2500cc, Europe)": { "currency": "EUR", "neuf": 61300 },
+        "Q3 2.0 DSL (2000cc, Europe)": { "currency": "EUR", "neuf": 37000 },
+        "Q3 SPORTBACK 1.5 ESS (1500cc, Europe)": { "currency": "EUR", "neuf": 35900 },
+        "Q3 SPORTBACK 2.0 DSL (2000cc, Europe)": { "currency": "EUR", "neuf": 37700 },
+        "A3 1.4 ESS (1400cc, Europe)": { "currency": "EUR", "neuf": 27400 },
+        "A3 1.4 ESS (1400cc, China)": { "currency": "USD", "neuf": 18500 },
+        "A3 1.5 ESS (1500cc, Europe)": { "currency": "EUR", "neuf": 28700 },
+        "A3 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 19200 },
+        "A3 2.0 ESS (2000cc, Europe)": { "currency": "EUR", "neuf": 35700 },
+        "A3 2.0 DSL (2000cc, Europe)": { "currency": "EUR", "neuf": 33700 },
+        "A3 1.5 HYB (1500cc, Europe)": { "currency": "EUR", "neuf": 29800 },
+        "A3 SPORTBACK 1.5 ESS (1500cc, Europe)": { "currency": "EUR", "neuf": 29000 },
+        "A3 SPORTBACK 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 18500 },
+        "A3 SPORTBACK 2.0 DSL (2000cc, Europe)": { "currency": "EUR", "neuf": 33700 },
+        "RS3 2.5 ESS (2500cc, Europe)": { "currency": "EUR", "neuf": 52100 },
+        "RS3 Sportback 2.5 ESS (2500cc, Europe)": { "currency": "EUR", "neuf": 62200 },
+        "Q5 2.0 ESS (2000cc, Europe)": { "currency": "EUR", "neuf": 49800 },
+        "Q5 2.0 ESS (2000cc, China)": { "currency": "USD", "neuf": 37800 },
+        "Q5 2.0 DSL (2000cc, Europe)": { "currency": "EUR", "neuf": 45600 },
+        "Q5 2.0 HYB (2000cc, Europe)": { "currency": "EUR", "neuf": 53900 },
+        "A6 2.0 DSL (2000cc, Europe)": { "currency": "EUR", "neuf": 49800 },
+        "A6 2.0 HYB (2000cc, Europe)": { "currency": "EUR", "neuf": 59700 }
       },
       "BMW": {
         "X2 1.5 HYB (1500cc, Europe)": { "currency": "EUR", "neuf": 41500 },
@@ -216,9 +245,9 @@
         "SERIE 3 (320) 2.0 DSL (2000cc, Europe)": { "currency": "EUR", "neuf": 43400 },
         "SERIE 3 (320) 2.0 HYB (2000cc, Europe)": { "currency": "EUR", "neuf": 43400 },
         "X1 1.5 ESS (1500cc, Europe)": { "currency": "EUR", "neuf": 35300 },
-        "X1 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 31800 },
+        "X1 1.5 ESS (1500cc, Autres pays)": { "currency": "USD", "neuf": 31800 },
         "X1 2.0 ESS (2000cc, Europe)": { "currency": "EUR", "neuf": 41600 },
-        "X1 2.0 ESS (2000cc, China)": { "currency": "USD", "neuf": 40500 },
+        "X1 2.0 ESS (2000cc, Autres pays)": { "currency": "USD", "neuf": 40500 },
         "X1 2.0 DSL (2000cc, Europe)": { "currency": "EUR", "neuf": 38500 },
         "X1 1.5 HYB (1500cc, Europe)": { "currency": "EUR", "neuf": 45400 },
         "X6 3.0 DSL (3000cc, Europe)": { "currency": "EUR", "neuf": 80200 },
@@ -241,28 +270,579 @@
         "SERIE Z4 2.0 ESS (2000cc, Europe)": { "currency": "EUR", "neuf": 45600 },
         "SERIE Z4 3.0 ESS (3000cc, Europe)": { "currency": "EUR", "neuf": 58300 }
       },
+      "MERCEDES": {
+        "GLC 300 2.0 ESS (2000cc, Europe)": { "currency": "EUR", "neuf": 58100 },
+        "GLC 300 2.0 DSL (2000cc, Europe)": { "currency": "EUR", "neuf": 59800 },
+        "GLC 300 2.0 HYB (2000cc, Europe)": { "currency": "EUR", "neuf": 66400 },
+        "GLC 220 2.0 DSL (2000cc, Europe)": { "currency": "EUR", "neuf": 52700 },
+        "GLE 300 2.0 ESS (2000cc, Europe)": { "currency": "EUR", "neuf": 71300 },
+        "GLE 300 3.0 ESS (3000cc, Europe)": { "currency": "EUR", "neuf": 86300 },
+        "GLE 300 2.0 DSL (2000cc, Europe)": { "currency": "EUR", "neuf": 71300 },
+        "GLE 300 2.0 HYB (2000cc, Europe)": { "currency": "EUR", "neuf": 74600 },
+        "E220 2.0 DSL (2000cc, Europe)": { "currency": "EUR", "neuf": 56300 },
+        "C220 2.0 DSL (2000cc, Europe)": { "currency": "EUR", "neuf": 48200 },
+        "A220 2.0 DSL (2000cc, Europe)": { "currency": "EUR", "neuf": 34000 },
+        "A200 1.4 ESS (1400cc, Autres pays)": { "currency": "USD", "neuf": 27000 },
+        "A200 2.0 DSL (2000cc, Europe)": { "currency": "EUR", "neuf": 33100 },
+        "CLASSE V 220 2.0 DSL (2000cc, Europe)": { "currency": "EUR", "neuf": 49800 },
+        "CLASSE V 250 2.0 DSL (2000cc, Europe)": { "currency": "EUR", "neuf": 51000 },
+        "CLASSE V 300 2.0 DSL (2000cc, Europe)": { "currency": "EUR", "neuf": 52300 },
+        "CLASSE V 300 2.0 ESS (2000cc, Europe)": { "currency": "EUR", "neuf": 61000 }
+      },
+      "SKODA": {
+        "KAMIQ 1.6 DSL (1600cc, Europe)": { "currency": "EUR", "neuf": 25400 },
+        "KAMIQ 1.0 ESS (1000cc, Europe)": { "currency": "EUR", "neuf": 20500 },
+        "KAMIQ 1.0 ESS (1000cc, Autres pays)": { "currency": "USD", "neuf": 12500 },
+        "KAMIQ 1.4 ESS (1400cc, Europe)": { "currency": "EUR", "neuf": 24900 },
+        "KAMIQ 1.4 ESS (1400cc, Autres pays)": { "currency": "USD", "neuf": 12500 },
+        "OCTAVIA 1.0 ESS (1000cc, Europe)": { "currency": "EUR", "neuf": 24000 },
+        "OCTAVIA 1.4 ESS (1400cc, Europe)": { "currency": "EUR", "neuf": 24000 },
+        "OCTAVIA 1.4 ESS (1400cc, Autres pays)": { "currency": "USD", "neuf": 14000 },
+        "OCTAVIA 1.5 ESS (1500cc, Europe)": { "currency": "EUR", "neuf": 26400 },
+        "OCTAVIA 1.5 ESS (1500cc, Autres pays)": { "currency": "USD", "neuf": 18500 },
+        "OCTAVIA 2.0 ESS (2000cc, Europe)": { "currency": "EUR", "neuf": 38500 },
+        "OCTAVIA 2.0 DSL (2000cc, Europe)": { "currency": "EUR", "neuf": 27300 },
+        "OCTAVIA 1.5 HYB (1500cc, Europe)": { "currency": "EUR", "neuf": 27300 },
+        "KODIAQ 1.5 ESS (1500cc, Europe)": { "currency": "EUR", "neuf": 31400 },
+        "KODIAQ 1.5 ESS (1500cc, Autres pays)": { "currency": "USD", "neuf": 13800 },
+        "KODIAQ 2.0 DSL (2000cc, Europe)": { "currency": "EUR", "neuf": 37000 },
+        "KODIAQ 1.5 HYB (1500cc, Europe)": { "currency": "EUR", "neuf": 37300 },
+        "KAROQ 1.4 ESS (1400cc, Europe)": { "currency": "EUR", "neuf": 20700 },
+        "KAROQ 1.4 ESS (1400cc, Autres pays)": { "currency": "USD", "neuf": 14000 },
+        "KAROQ 1.5 ESS (1500cc, Europe)": { "currency": "EUR", "neuf": 29200 },
+        "KAROQ 1.5 ESS (1500cc, Autres pays)": { "currency": "USD", "neuf": 15800 },
+        "KAROQ 2.0 DSL (2000cc, Europe)": { "currency": "EUR", "neuf": 37000 },
+        "SUPERB 1.4 ESS (1400cc, Europe)": { "currency": "EUR", "neuf": 26500 },
+        "SUPERB 1.4 ESS (1400cc, Autres pays)": { "currency": "USD", "neuf": 15200 },
+        "SUPERB 2.0 DSL (2000cc, Europe)": { "currency": "EUR", "neuf": 39200 },
+        "FABIA 1.0 ESS (1000cc, Europe)": { "currency": "EUR", "neuf": 14100 },
+        "FABIA 1.5 ESS (1500cc, Europe)": { "currency": "EUR", "neuf": 19900 },
+        "SKALA 1.0 ESS (1000cc, Europe)": { "currency": "EUR", "neuf": 20800 },
+        "SKALA 1.5 ESS (1500cc, Europe)": { "currency": "EUR", "neuf": 24200 }
+      },
+      "RENAULT": {
+        "SYMBIOZ 1.6 HYB (1600cc, Europe)": { "currency": "EUR", "neuf": 27400 },
+        "LOGAN 1.5 DSL (1500cc, Europe)": { "currency": "EUR", "neuf": 12400 },
+        "ARKANA 1.3 ESS (1300cc, Europe)": { "currency": "EUR", "neuf": 25700 },
+        "ARKANA 1.6 HYB (1600cc, Europe)": { "currency": "EUR", "neuf": 27400 },
+        "CLIO 1.0 ESS (1000cc, Europe)": { "currency": "EUR", "neuf": 15300 },
+        "CLIO 1.2 ESS (1200cc, Europe)": { "currency": "EUR", "neuf": 14000 },
+        "CLIO 1.5 DSL (1500cc, Europe)": { "currency": "EUR", "neuf": 18200 },
+        "KANGOO 1.3 ESS (1300cc, Europe)": { "currency": "EUR", "neuf": 24400 },
+        "KANGOO 1.5 DSL (1500cc, Europe)": { "currency": "EUR", "neuf": 24000 },
+        "KANGOO stepway 1.5 DSL (1500cc, Europe)": { "currency": "EUR", "neuf": 14000 },
+        "CAPTUR 1.0 ESS (1000cc, Europe)": { "currency": "EUR", "neuf": 21200 },
+        "CAPTUR 1.3 ESS (1300cc, Europe)": { "currency": "EUR", "neuf": 23600 },
+        "TALIANT 1.0 ESS (1000cc, Europe)": { "currency": "EUR", "neuf": 14000 },
+        "DUSTER 1.5 DSL (1500cc, Europe)": { "currency": "EUR", "neuf": 17800 },
+        "DUSTER 1.6 ESS (1600cc, Europe)": { "currency": "EUR", "neuf": 13600 },
+        "MEGANE 1.3 ESS (1300cc, Europe)": { "currency": "EUR", "neuf": 25900 },
+        "MEGANE 1.5 DSL (1500cc, Europe)": { "currency": "EUR", "neuf": 27600 },
+        "KARDIAN 1.3 ESS (1300cc, Europe)": { "currency": "EUR", "neuf": 15700 }
+      },
+      "DACIA": {
+        "DUSTER 1.0 ESS (1000cc, Europe)": { "currency": "EUR", "neuf": 16200 },
+        "DUSTER 1.2 ESS (1200cc, Europe)": { "currency": "EUR", "neuf": 19000 },
+        "DUSTER 1.3 ESS (1300cc, Europe)": { "currency": "EUR", "neuf": 17300 },
+        "DUSTER 1.5 DSL (1500cc, Europe)": { "currency": "EUR", "neuf": 17800 },
+        "DUSTER 1.6 HYB (1600cc, Europe)": { "currency": "EUR", "neuf": 22000 },
+        "DUSTER 1.0 GAZ (1000cc, Europe)": { "currency": "EUR", "neuf": 17300 },
+        "LOGAN 1.0 ESS (1000cc, Europe)": { "currency": "EUR", "neuf": 11500 },
+        "LOGAN 1.5 DSL (1500cc, Europe)": { "currency": "EUR", "neuf": 12100 },
+        "SANDERO 1.0 ESS (1000cc, Europe)": { "currency": "EUR", "neuf": 10000 },
+        "SANDERO 1.0 GAZ (1000cc, Europe)": { "currency": "EUR", "neuf": 11700 },
+        "SANDERO STEPWAY 1.0 ESS (1000cc, Europe)": { "currency": "EUR", "neuf": 12500 },
+        "SANDERO STEPWAY 1.0 GAZ (1000cc, Europe)": { "currency": "EUR", "neuf": 13100 },
+        "JOGGER 1.0 ESS (1000cc, Europe)": { "currency": "EUR", "neuf": 15100 },
+        "JOGGER 1.0 GAZ (1000cc, Europe)": { "currency": "EUR", "neuf": 14300 },
+        "JOGGER 1.6 HYB (1600cc, Europe)": { "currency": "EUR", "neuf": 20600 }
+      },
+      "CITROEN": {
+        "BERLINGO 1.5 DSL (1500cc, Europe)": { "currency": "EUR", "neuf": 22000 },
+        "BERLINGO ELC (Europe)": { "currency": "EUR", "neuf": 30500 },
+        "JUMPY 2.0 DSL (2000cc, Europe)": { "currency": "EUR", "neuf": 32400 },
+        "JUMPY ELC (Europe)": { "currency": "EUR", "neuf": 40500 },
+        "C-ELYSEE 1.6 DSL (1600cc, Europe)": { "currency": "EUR", "neuf": 14000 },
+        "C3 1.2 ESS (1200cc, Europe)": { "currency": "EUR", "neuf": 13700 },
+        "C3 1.5 DSL (1500cc, Europe)": { "currency": "EUR", "neuf": 16200 },
+        "DS7 1.5 ESS (1500cc, Europe)": { "currency": "EUR", "neuf": 43900 },
+        "DS7 1.6 DSL (1600cc, Europe)": { "currency": "EUR", "neuf": 36500 },
+        "DS4 1.2 ESS (1200cc, Europe)": { "currency": "EUR", "neuf": 27400 },
+        "DS4 1.5 ESS (1500cc, Europe)": { "currency": "EUR", "neuf": 28500 },
+        "DS4 1.6 ESS (1600cc, Europe)": { "currency": "EUR", "neuf": 34400 },
+        "DS4 1.5 DSL (1500cc, Europe)": { "currency": "EUR", "neuf": 32200 },
+        "C5 1.2 ESS (1200cc, Europe)": { "currency": "EUR", "neuf": 27300 },
+        "C5 1.5 DSL (1500cc, Europe)": { "currency": "EUR", "neuf": 31800 },
+        "C5 1.6 HYB (1600cc, Europe)": { "currency": "EUR", "neuf": 36300 },
+        "C4 1.2 ESS (1200cc, Europe)": { "currency": "EUR", "neuf": 22600 },
+        "C4 1.5 DSL (1500cc, Europe)": { "currency": "EUR", "neuf": 27800 },
+        "C4 ELC (Europe)": { "currency": "EUR", "neuf": 28000 },
+        "Jumpy 2.0 DSL (2000cc, Europe)": { "currency": "EUR", "neuf": 32400 },
+        "Jumpy ELC (Europe)": { "currency": "EUR", "neuf": 39600 },
+        "DS3 1.2 ESS (1200cc, Europe)": { "currency": "EUR", "neuf": 24900 },
+        "DS3 1.5 DSL (1500cc, Europe)": { "currency": "EUR", "neuf": 28700 },
+        "DS3 ELC (Europe)": { "currency": "EUR", "neuf": 34500 }
+      },
+      "FIAT": {
+        "TIPO 1.4 ESS (1400cc, Europe)": { "currency": "EUR", "neuf": 16100 },
+        "TIPO 1.5 ESS (1500cc, Europe)": { "currency": "EUR", "neuf": 13600 },
+        "TIPO 1.6 DSL (1600cc, Europe)": { "currency": "EUR", "neuf": 14000 },
+        "500X 1.0 ESS (1000cc, Europe)": { "currency": "EUR", "neuf": 15700 },
+        "500X 1.4 ESS (1400cc, Europe)": { "currency": "EUR", "neuf": 16600 },
+        "500X 1.6 ESS (1600cc, Europe)": { "currency": "EUR", "neuf": 15100 },
+        "500X 1.3 DSL (1300cc, Europe)": { "currency": "EUR", "neuf": 18300 },
+        "500X 1.6 DSL (1600cc, Europe)": { "currency": "EUR", "neuf": 23500 },
+        "TITANO 1.9 DSL (1900cc, Europe)": { "currency": "EUR", "neuf": 22500 },
+        "500 1.0 ESS (1000cc, Europe)": { "currency": "EUR", "neuf": 15500 },
+        "500 ELC (Europe)": { "currency": "EUR", "neuf": 28900 },
+        "DOBLO 1.6 DSL (1600cc, Europe)": { "currency": "EUR", "neuf": 18900 },
+        "SCUDO 2.0 DSL (2000cc, Europe)": { "currency": "EUR", "neuf": 32700 }
+      },
       "VOLKSWAGEN": {
         "T-Roc 1.0 ESS (1000cc, Europe)": { "currency": "EUR", "neuf": 22800 },
+        "T-Roc 1.4 ESS (1400cc, Europe)": { "currency": "EUR", "neuf": 26500 },
+        "T-Roc 1.4 ESS (1400cc, China)": { "currency": "USD", "neuf": 15000 },
         "T-Roc 1.5 ESS (1500cc, Europe)": { "currency": "EUR", "neuf": 28800 },
         "T-Roc 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 17500 },
+        "T-Roc 2.0 ESS (2000cc, Europe)": { "currency": "EUR", "neuf": 32000 },
+        "T-Roc 2.0 ESS (2000cc, China)": { "currency": "USD", "neuf": 20000 },
+        "T-Roc 1.5 DSL (1500cc, Europe)": { "currency": "EUR", "neuf": 26500 },
+        "T-Roc 1.5 DSL (1500cc, China)": { "currency": "USD", "neuf": 18800 },
+        "T-Roc 1.5 HYB (1500cc, Europe)": { "currency": "EUR", "neuf": 28200 },
+        "Golf 1.4 ESS (1400cc, Europe)": { "currency": "EUR", "neuf": 23200 },
+        "Golf 1.4 ESS (1400cc, China)": { "currency": "USD", "neuf": 17200 },
         "Golf 1.5 ESS (1500cc, Europe)": { "currency": "EUR", "neuf": 24900 },
         "Golf 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 18000 },
+        "Golf 2.0 ESS (2000cc, Europe)": { "currency": "EUR", "neuf": 39800 },
+        "Golf 2.0 ESS (2000cc, China)": { "currency": "USD", "neuf": 30000 },
+        "Golf 1.5 DSL (1500cc, Europe)": { "currency": "EUR", "neuf": 30700 },
+        "Golf 2.0 DSL (2000cc, Europe)": { "currency": "EUR", "neuf": 29800 },
+        "Golf 1.5 HYB (1500cc, Europe)": { "currency": "EUR", "neuf": 38100 },
+        "Tiguan 1.4 ESS (1400cc, Europe)": { "currency": "EUR", "neuf": 31500 },
+        "Tiguan 1.4 ESS (1400cc, China)": { "currency": "USD", "neuf": 23000 },
         "Tiguan 1.5 ESS (1500cc, Europe)": { "currency": "EUR", "neuf": 32700 },
-        "Tiguan 2.0 DSL (2000cc, Europe)": { "currency": "EUR", "neuf": 39900 }
+        "Tiguan 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 18300 },
+        "Tiguan 1.6 ESS (1600cc, China)": { "currency": "USD", "neuf": 18100 },
+        "Tiguan 2.0 ESS (2000cc, Europe)": { "currency": "EUR", "neuf": 46400 },
+        "Tiguan 2.0 ESS (2000cc, China)": { "currency": "USD", "neuf": 26000 },
+        "Tiguan 2.0 DSL (2000cc, Europe)": { "currency": "EUR", "neuf": 39900 },
+        "Tiguan 2.0 DSL (2000cc, China)": { "currency": "USD", "neuf": 29300 },
+        "T-Cross 1.0 ESS (1000cc, Europe)": { "currency": "EUR", "neuf": 21300 },
+        "T-Cross 1.5 ESS (1500cc, Europe)": { "currency": "EUR", "neuf": 28100 },
+        "T-Cross 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 13900 },
+        "Passast 1.4 ESS (1400cc, Europe)": { "currency": "EUR", "neuf": 27500 },
+        "Passast 1.4 ESS (1400cc, China)": { "currency": "USD", "neuf": 17600 },
+        "Passast 1.5 ESS (1500cc, Europe)": { "currency": "EUR", "neuf": 35600 },
+        "Passast 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 20200 },
+        "Passast 2.0 ESS (2000cc, Europe)": { "currency": "EUR", "neuf": 38100 },
+        "Passast 2.0 ESS (2000cc, China)": { "currency": "USD", "neuf": 26900 },
+        "Tharu 1.5 ESS (1500cc, Europe)": { "currency": "EUR", "neuf": 16600 },
+        "Tharu 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 12500 },
+        "Tacqua 1.2 ESS (1200cc, Europe)": { "currency": "EUR", "neuf": 14900 },
+        "Tacqua 1.2 ESS (1200cc, China)": { "currency": "USD", "neuf": 14200 },
+        "Jetta 1.4 ESS (1400cc, Europe)": { "currency": "EUR", "neuf": 17000 },
+        "Jetta 1.4 ESS (1400cc, China)": { "currency": "USD", "neuf": 8800 },
+        "Jetta 1.5 ESS (1500cc, Europe)": { "currency": "EUR", "neuf": 18200 },
+        "Jetta 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 9500 },
+        "Magotan 1.4 ESS (1400cc, China)": { "currency": "USD", "neuf": 24300 },
+        "Magotan 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 25000 },
+        "Multivan 2.0 DSL (2000cc, Europe)": { "currency": "EUR", "neuf": 48900 },
+        "Tayron 1.5 ESS (1500cc, Europe)": { "currency": "EUR", "neuf": 33200 },
+        "Tayron 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 17400 },
+        "Tayron 2.0 DSL (2000cc, Europe)": { "currency": "EUR", "neuf": 45600 },
+        "Polo 1.0 ESS (1000cc, Europe)": { "currency": "EUR", "neuf": 17400 },
+        "Polo 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 12700 },
+        "Taigo 1.0 ESS (1000cc, Europe)": { "currency": "EUR", "neuf": 20600 },
+        "Taigo 1.5 ESS (1500cc, Europe)": { "currency": "EUR", "neuf": 29500 },
+        "Amarok 3.0 DSL (3000cc, Europe)": { "currency": "EUR", "neuf": 44800 },
+        "Caddy 1.5 ESS (1500cc, Europe)": { "currency": "EUR", "neuf": 27300 },
+        "Caddy 2.0 DSL (2000cc, Europe)": { "currency": "EUR", "neuf": 29800 },
+        "Taos 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 19000 },
+        "Lavida 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 8700 },
+        "Touran 1.5 ESS (1500cc, Europe)": { "currency": "EUR", "neuf": 35000 },
+        "Touran 2.0 ESS (2000cc, China)": { "currency": "USD", "neuf": 31600 },
+        "Touran 2.0 DSL (2000cc, Europe)": { "currency": "EUR", "neuf": 37000 },
+        "Tuyue 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 17500 },
+        "Tukai 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 16000 },
+        "Tange 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 18400 },
+        "Teramont 2.0 ESS (2000cc, China)": { "currency": "USD", "neuf": 34200 },
+        "Viloran 2.0 ESS (2000cc, China)": { "currency": "USD", "neuf": 32000 },
+        "Karog 1.4 ESS (1400cc, China)": { "currency": "USD", "neuf": 12500 }
+      },
+      "OPEL": {
+        "Astra 1.2 ESS (1200cc, Europe)": { "currency": "EUR", "neuf": 23300 },
+        "Astra 1.4 ESS (1400cc, Europe)": { "currency": "EUR", "neuf": 21300 },
+        "Astra 1.6 ESS (1600cc, Europe)": { "currency": "EUR", "neuf": 33700 },
+        "Astra 1.5 DSL (1500cc, Europe)": { "currency": "EUR", "neuf": 27400 },
+        "Grandland 1.2 ESS (1200cc, Europe)": { "currency": "EUR", "neuf": 29800 },
+        "Grandland 1.6 DSL (1600cc, Europe)": { "currency": "EUR", "neuf": 33200 },
+        "Grandland 1.6 HYB (1600cc, Europe)": { "currency": "EUR", "neuf": 34800 },
+        "Mokka 1.2 ESS (1200cc, Europe)": { "currency": "EUR", "neuf": 21200 },
+        "Mokka 1.5 DSL (1500cc, Europe)": { "currency": "EUR", "neuf": 24200 },
+        "Crossland 1.2 ESS (1200cc, Europe)": { "currency": "EUR", "neuf": 21800 },
+        "Crossland 1.5 DSL (1500cc, Europe)": { "currency": "EUR", "neuf": 23800 },
+        "Corsa 1.2 ESS (1200cc, Europe)": { "currency": "EUR", "neuf": 15900 },
+        "Corsa ELC (Europe)": { "currency": "EUR", "neuf": 29800 }
+      },
+      "SEAT": {
+        "Ibiza 1.0 ESS (1000cc, Europe)": { "currency": "EUR", "neuf": 17900 },
+        "Ibiza 1.5 ESS (1500cc, Europe)": { "currency": "EUR", "neuf": 25300 },
+        "Cupra Formentor 1.4 HYB (1400cc, Europe)": { "currency": "EUR", "neuf": 40500 },
+        "Cupra Formentor 1.5 ESS (1500cc, Europe)": { "currency": "EUR", "neuf": 32300 },
+        "Cupra Formentor 2.0 ESS (2000cc, Europe)": { "currency": "EUR", "neuf": 40000 },
+        "Cupra Formentor 2.0 DSL (2000cc, Europe)": { "currency": "EUR", "neuf": 35600 },
+        "Cupra Formentor 1.4 HYB v2 (1400cc, Europe)": { "currency": "EUR", "neuf": 40800 },
+        "Cupra Formentor 1.5 HYB (1500cc, Europe)": { "currency": "EUR", "neuf": 43500 },
+        "Ateca 1.0 ESS (1000cc, Europe)": { "currency": "EUR", "neuf": 26900 },
+        "Ateca 1.5 ESS (1500cc, Europe)": { "currency": "EUR", "neuf": 30300 },
+        "Ateca 2.0 DSL (2000cc, Europe)": { "currency": "EUR", "neuf": 30900 },
+        "Leon 1.0 ESS (1000cc, Europe)": { "currency": "EUR", "neuf": 24100 },
+        "Leon 1.5 ESS (1500cc, Europe)": { "currency": "EUR", "neuf": 23200 },
+        "Leon 2.0 DSL (2000cc, Europe)": { "currency": "EUR", "neuf": 26700 },
+        "Leon 1.5 HYB (1500cc, Europe)": { "currency": "EUR", "neuf": 25100 },
+        "Arona 1.0 ESS (1000cc, Europe)": { "currency": "EUR", "neuf": 19500 },
+        "Arona 1.5 ESS (1500cc, Europe)": { "currency": "EUR", "neuf": 26300 },
+        "Cupra Terramar 1.5 HYB (1500cc, Europe)": { "currency": "EUR", "neuf": 46100 },
+        "Cupra Terramar 1.5 ESS (1500cc, Europe)": { "currency": "EUR", "neuf": 39400 },
+        "Tarraco 2.0 DSL (2000cc, Europe)": { "currency": "EUR", "neuf": 39100 },
+        "Tarraco 1.4 HYB (1400cc, Europe)": { "currency": "EUR", "neuf": 44500 },
+        "Cupra Leon 1.5 ESS (1500cc, Europe)": { "currency": "EUR", "neuf": 34400 },
+        "Cupra Leon 2.0 ESS (2000cc, Europe)": { "currency": "EUR", "neuf": 37500 },
+        "Cupra Leon 2.0 DSL (2000cc, Europe)": { "currency": "EUR", "neuf": 36300 },
+        "Cupra Leon 1.4 HYB (1400cc, Europe)": { "currency": "EUR", "neuf": 38500 },
+        "Cupra Leon 1.5 HYB (1500cc, Europe)": { "currency": "EUR", "neuf": 40000 }
+      },
+      "PEUGEOT": {
+        "208 1.2 HYB (1200cc, Europe)": { "currency": "EUR", "neuf": 19200 },
+        "208 ELC (Europe)": { "currency": "EUR", "neuf": 29200 },
+        "208 1.2 ESS (1200cc, Europe)": { "currency": "EUR", "neuf": 15900 },
+        "2008 1.2 ESS (1200cc, Europe)": { "currency": "EUR", "neuf": 21900 },
+        "2008 1.2 ESS (1200cc, China)": { "currency": "USD", "neuf": 13800 },
+        "2008 1.5 DSL (1500cc, Europe)": { "currency": "EUR", "neuf": 26000 },
+        "308 1.2 ESS (1200cc, Europe)": { "currency": "EUR", "neuf": 24400 },
+        "308 1.5 DSL (1500cc, Europe)": { "currency": "EUR", "neuf": 28100 },
+        "308 1.2 HYB (1200cc, Europe)": { "currency": "EUR", "neuf": 33900 },
+        "308 1.6 HYB (1600cc, Europe)": { "currency": "EUR", "neuf": 37700 },
+        "308 ELC (Europe)": { "currency": "EUR", "neuf": 32300 },
+        "408 1.2 ESS (1200cc, Europe)": { "currency": "EUR", "neuf": 31000 },
+        "408 1.6 ESS (1600cc, Europe)": { "currency": "EUR", "neuf": 37700 },
+        "408 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 15200 },
+        "508 1.2 ESS (1200cc, Europe)": { "currency": "EUR", "neuf": 25200 },
+        "508 1.5 DSL (1500cc, Europe)": { "currency": "EUR", "neuf": 29300 },
+        "508 1.2 HYB (1200cc, Europe)": { "currency": "EUR", "neuf": 29100 },
+        "508 1.6 HYB (1600cc, Europe)": { "currency": "EUR", "neuf": 40000 },
+        "508 ELC (Europe)": { "currency": "EUR", "neuf": 35200 },
+        "3008 1.6 ESS (1600cc, Europe)": { "currency": "EUR", "neuf": 34300 },
+        "3008 1.5 DSL (1500cc, Europe)": { "currency": "EUR", "neuf": 33400 },
+        "3008 1.2 HYB (1200cc, Europe)": { "currency": "EUR", "neuf": 28000 },
+        "3008 1.6 HYB (1600cc, Europe)": { "currency": "EUR", "neuf": 36000 },
+        "3008 1.2 ESS (1200cc, Europe)": { "currency": "EUR", "neuf": 29300 },
+        "5008 1.2 ESS (1200cc, Europe)": { "currency": "EUR", "neuf": 31600 },
+        "5008 1.6 ESS (1600cc, Europe)": { "currency": "EUR", "neuf": 34500 },
+        "5008 1.5 DSL (1500cc, Europe)": { "currency": "EUR", "neuf": 35700 },
+        "5008 1.2 HYB (1200cc, Europe)": { "currency": "EUR", "neuf": 34000 },
+        "5008 ELC (Europe)": { "currency": "EUR", "neuf": 39000 },
+        "Rifter 1.5 DSL (1500cc, Europe)": { "currency": "EUR", "neuf": 22900 },
+        "Rifter ELC (Europe)": { "currency": "EUR", "neuf": 31500 },
+        "Expert 1.6 DSL (1600cc, Europe)": { "currency": "EUR", "neuf": 23200 },
+        "Expert 2.0 DSL (2000cc, Europe)": { "currency": "EUR", "neuf": 34000 },
+        "Traveler 2.0 DSL (2000cc, Europe)": { "currency": "EUR", "neuf": 34800 },
+        "Traveler ELC (Europe)": { "currency": "EUR", "neuf": 44300 }
+      },
+      "LAND ROVER": {
+        "Defender 90 P400 ESS (3000cc, Europe)": { "currency": "EUR", "neuf": 67200 },
+        "Defender 90 P525 ESS (5000cc, Europe)": { "currency": "EUR", "neuf": 113400 },
+        "Defender 90 D200 DSL (3000cc, Europe)": { "currency": "EUR", "neuf": 52900 },
+        "Defender 90 D250 DSL (3000cc, Europe)": { "currency": "EUR", "neuf": 56700 },
+        "Defender 90 D300 DSL (3000cc, Europe)": { "currency": "EUR", "neuf": 60500 },
+        "Defender 110 P400 ESS (3000cc, Europe)": { "currency": "EUR", "neuf": 72000 },
+        "Defender 110 P525 ESS (5000cc, Europe)": { "currency": "EUR", "neuf": 116500 },
+        "Defender 110 D250 DSL (3000cc, Europe)": { "currency": "EUR", "neuf": 60500 },
+        "Defender 110 D300 DSL (3000cc, Europe)": { "currency": "EUR", "neuf": 63600 },
+        "Defender 110 P400 HYB (2000cc, Europe)": { "currency": "EUR", "neuf": 69300 },
+        "Defender 130 P400 ESS (3000cc, Europe)": { "currency": "EUR", "neuf": 80000 },
+        "Defender 130 P400 ESS v2 (3000cc, Europe)": { "currency": "EUR", "neuf": 89300 },
+        "Defender 130 D300 DSL (3000cc, Europe)": { "currency": "EUR", "neuf": 84300 },
+        "Defender 130 D300 DSL v2 (3000cc, Europe)": { "currency": "EUR", "neuf": 77400 },
+        "Defender 130 D300 DSL v3 (3000cc, Europe)": { "currency": "EUR", "neuf": 89300 },
+        "Defender 130 P425 ESS (5000cc, Europe)": { "currency": "EUR", "neuf": 115100 },
+        "Defender 130 P500 ESS (5000cc, Europe)": { "currency": "EUR", "neuf": 125500 },
+        "Defender 130 P500 ESS v2 (5000cc, Europe)": { "currency": "EUR", "neuf": 121100 },
+        "Range Rover ESS (4400cc, Europe)": { "currency": "EUR", "neuf": 154900 },
+        "Range Rover ESS v2 (4400cc, Europe)": { "currency": "EUR", "neuf": 192300 },
+        "Range Rover HYB (3000cc, Europe)": { "currency": "EUR", "neuf": 118600 },
+        "Range Rover HYB v2 (3000cc, Europe)": { "currency": "EUR", "neuf": 134600 },
+        "Range Rover DSL (3000cc, Europe)": { "currency": "EUR", "neuf": 121900 },
+        "Range Rover Sport ESS (4400cc, Europe)": { "currency": "EUR", "neuf": 119600 },
+        "Range Rover Sport HYB (3000cc, Europe)": { "currency": "EUR", "neuf": 84200 },
+        "Range Rover Sport HYB v2 (3000cc, Europe)": { "currency": "EUR", "neuf": 116200 },
+        "Range Rover Sport DSL (3000cc, Europe)": { "currency": "EUR", "neuf": 78100 },
+        "Range Rover Sport DSL v2 (3000cc, Europe)": { "currency": "EUR", "neuf": 102500 },
+        "Range Rover Evoque ESS (2000cc, Europe)": { "currency": "EUR", "neuf": 54800 },
+        "Range Rover Evoque HYB (1500cc, Europe)": { "currency": "EUR", "neuf": 61200 },
+        "Range Rover Evoque DSL (2000cc, Europe)": { "currency": "EUR", "neuf": 57100 },
+        "Range Rover Velar HYB (2000cc, Europe)": { "currency": "EUR", "neuf": 82000 },
+        "Range Rover Velar DSL (2000cc, Europe)": { "currency": "EUR", "neuf": 70500 },
+        "Discovery ESS (3000cc, Europe)": { "currency": "EUR", "neuf": 77600 },
+        "Discovery DSL (3000cc, Europe)": { "currency": "EUR", "neuf": 77600 },
+        "Discovery Sport ESS (2000cc, Europe)": { "currency": "EUR", "neuf": 44600 },
+        "Discovery Sport HYB (1500cc, Europe)": { "currency": "EUR", "neuf": 49100 },
+        "Discovery Sport DSL (2000cc, Europe)": { "currency": "EUR", "neuf": 48400 }
+      },
+      "PORSCHE": {
+        "Macan 2.0 ESS (2000cc, Europe)": { "currency": "EUR", "neuf": 59700 },
+        "Macan T 2.0 ESS (2000cc, Europe)": { "currency": "EUR", "neuf": 63900 },
+        "Cayenne 3.0 ESS (3000cc, Europe)": { "currency": "EUR", "neuf": 69700 },
+        "Cayenne 4.0 ESS (4000cc, Europe)": { "currency": "EUR", "neuf": 77100 },
+        "718 Boxster 2.0 ESS (2000cc, Europe)": { "currency": "EUR", "neuf": 56000 },
+        "992 GTS 3.6 HUB (3600cc, Europe)": { "currency": "EUR", "neuf": 162600 },
+        "Cayenne GTS 4.0 ESS (4000cc, China)": { "currency": "USD", "neuf": 108000 }
+      },
+      "CHERY": {
+        "JETOUR X90 1.6 ESS (1600cc, China)": { "currency": "USD", "neuf": 15500 },
+        "JETOUR X90 2.0 ESS (2000cc, China)": { "currency": "USD", "neuf": 19000 },
+        "JETWAY 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 18000 },
+        "JETOUR X90 PRO 1.6 ESS (1600cc, China)": { "currency": "USD", "neuf": 17800 }
       },
       "JETOUR": {
         "JETOUR DASHING 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 12800 },
+        "JETOUR DASHING 1.6 ESS (1600cc, China)": { "currency": "USD", "neuf": 15000 },
+        "JETOUR DASHING 2.2 ESS (2200cc, China)": { "currency": "USD", "neuf": 18000 },
         "JETOUR X70 PLUS 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 16000 },
-        "JETOUR TRAVELLER T2 1.5 HYB (1500cc, China)": { "currency": "USD", "neuf": 19400 }
-      },
-      "CHERY": {
+        "JETOUR X70 PLUS 1.6 ESS (1600cc, China)": { "currency": "USD", "neuf": 18000 },
+        "JETOUR TRAVELLER T2 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 19400 },
+        "JETOUR TRAVELLER T2 1.6 ESS (1600cc, China)": { "currency": "USD", "neuf": 19400 },
+        "JETOUR TRAVELLER T2 2.0 ESS (2000cc, China)": { "currency": "USD", "neuf": 20800 },
+        "JETOUR TRAVELLER T2 1.5 HYB (1500cc, China)": { "currency": "USD", "neuf": 19400 },
+        "JETOUR X70 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 14000 },
+        "JETOUR X70 1.6 ESS (1600cc, China)": { "currency": "USD", "neuf": 15000 },
+        "JETOUR TRAVELER 1.2 ESS (1200cc, China)": { "currency": "USD", "neuf": 18000 },
+        "JETOUR TRAVELER 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 18000 },
+        "JETOUR TRAVELER 2.0 ESS (2000cc, China)": { "currency": "USD", "neuf": 22300 },
+        "JETOUR PASSENGER 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 21000 },
+        "JETOUR PASSENGER 1.6 ESS (1600cc, China)": { "currency": "USD", "neuf": 28000 },
         "ARRIZO 5 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 10700 },
+        "KAIYI X3 PRO 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 14500 },
+        "TIGGO 1X 1.0 ESS (1000cc, China)": { "currency": "USD", "neuf": 8000 },
+        "TIGGO 3X 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 10000 },
+        "TIGGO 5X 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 13000 },
         "TIGGO 7 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 11000 },
-        "TIGGO 8 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 15500 }
+        "TIGGO 8 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 15500 },
+        "TIGGO 9 2.0 ESS (2000cc, China)": { "currency": "USD", "neuf": 21300 }
+      },
+      "TOYOTA": {
+        "HILLUX 2.4 ESS (2400cc, China)": { "currency": "USD", "neuf": 20700 },
+        "HILLUX 2.7 ESS (2700cc, China)": { "currency": "USD", "neuf": 19600 },
+        "HILLUX 2.4 DSL (2400cc, China)": { "currency": "USD", "neuf": 20700 },
+        "HILLUX 2.7 DSL (2700cc, China)": { "currency": "USD", "neuf": 24600 },
+        "HILLUX 2.8 DSL (2800cc, China)": { "currency": "USD", "neuf": 29300 },
+        "HILLUX 2.9 DSL (2900cc, China)": { "currency": "USD", "neuf": 25700 },
+        "COROLLA 1.2 ESS (1200cc, China)": { "currency": "USD", "neuf": 13000 },
+        "COROLLA 1.4 ESS (1400cc, China)": { "currency": "USD", "neuf": 14000 },
+        "COROLLA 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 16200 },
+        "COROLLA 1.8 ESS (1800cc, China)": { "currency": "USD", "neuf": 17000 },
+        "COROLLA 1.8 HYB (1800cc, China)": { "currency": "USD", "neuf": 18000 },
+        "FORTUNER 2.4 DSL (2400cc, China)": { "currency": "USD", "neuf": 34500 },
+        "FORTUNER 2.7 DSL (2700cc, China)": { "currency": "USD", "neuf": 34000 },
+        "YARIS 1.5 ESS (1500cc, Europe)": { "currency": "EUR", "neuf": 17700 },
+        "YARIS 1.5 HYB (1500cc, China)": { "currency": "USD", "neuf": 19400 },
+        "YARIS 1.5 HYB v2 (1500cc, China)": { "currency": "USD", "neuf": 16500 },
+        "PRADO 2.4 ESS (2400cc, China)": { "currency": "USD", "neuf": 60000 },
+        "PRADO 2.7 DSL (2700cc, China)": { "currency": "USD", "neuf": 50000 },
+        "VELOZ 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 17300 },
+        "LAND CRUISER 3.5 ESS (3500cc, China)": { "currency": "USD", "neuf": 45000 },
+        "LAND CRUISER 3.4 DSL (3400cc, China)": { "currency": "USD", "neuf": 52000 },
+        "TUNDRA 3.4 ESS (3400cc, China)": { "currency": "USD", "neuf": 45000 },
+        "PROACE 1.5 DSL (1500cc, Europe)": { "currency": "EUR", "neuf": 22200 },
+        "PROACE 2.0 DSL (2000cc, Europe)": { "currency": "EUR", "neuf": 33200 },
+        "AYGO X 1.0 ESS (1000cc, Europe)": { "currency": "EUR", "neuf": 15600 },
+        "TACOMA 2.4 ESS (2400cc, China)": { "currency": "USD", "neuf": 46100 },
+        "RAV 4 2.5 HYB (2500cc, China)": { "currency": "USD", "neuf": 26900 },
+        "RAV 4 2.0 ESS (2000cc, China)": { "currency": "USD", "neuf": 25000 },
+        "VENEZA 2.0 HYB (2000cc, China)": { "currency": "USD", "neuf": 30000 },
+        "LEVIN 1.2 ESS (1200cc, China)": { "currency": "USD", "neuf": 14500 }
+      },
+      "GEELY": {
+        "COOLRAY 1.5 ESS (1500cc, Europe)": { "currency": "EUR", "neuf": 20700 },
+        "COOLRAY 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 12000 },
+        "STARRAY 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 12900 },
+        "STARRAY 2.0 ESS (2000cc, China)": { "currency": "USD", "neuf": 18000 },
+        "BINYUE 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 10000 },
+        "BOYUE 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 14000 },
+        "LIVAN X3PRO 1.5 ESS (1500cc, Europe)": { "currency": "EUR", "neuf": 13200 },
+        "LIVAN X3PRO 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 8000 },
+        "PANDA EV (ELECTRIC) ELC (China)": { "currency": "USD", "neuf": 7000 },
+        "EMEGRAND 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 9800 },
+        "XINGRUI 1.5 HYB (1500cc, China)": { "currency": "USD", "neuf": 13900 }
+      },
+      "GREAT WALL": {
+        "JOLION 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 12200 },
+        "WINGLE 7 2.0 DSL (2000cc, China)": { "currency": "USD", "neuf": 21300 },
+        "POER 2.0 DSL (2000cc, China)": { "currency": "USD", "neuf": 14200 },
+        "HAVAL H5 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 14000 },
+        "HAVAL H6 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 28000 },
+        "HAVAL H9 2.0 ESS (2000cc, China)": { "currency": "USD", "neuf": 46600 },
+        "TANK 500 3.0 ESS (3000cc, China)": { "currency": "USD", "neuf": 35000 },
+        "TANK 400 2.0 ESS (2000cc, China)": { "currency": "USD", "neuf": 28000 },
+        "TANK 300 2.0 ESS (2000cc, China)": { "currency": "USD", "neuf": 11000 },
+        "PICK UP 5 2.4 ESS (2400cc, China)": { "currency": "USD", "neuf": 12400 },
+        "PICK UP 7 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 14000 },
+        "PAO 2.0 ESS (2000cc, China)": { "currency": "USD", "neuf": 14200 },
+        "BIG DOG 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 14200 }
+      },
+      "BYD": {
+        "SONG 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 22000 },
+        "SONG 1.5 HYB (1500cc, China)": { "currency": "USD", "neuf": 18500 },
+        "DENZA 1.5 HYB (1500cc, China)": { "currency": "USD", "neuf": 18900 },
+        "TANG DM 1.5 HYB (1500cc, China)": { "currency": "USD", "neuf": 26000 }
+      },
+      "FAW": {
+        "T77 1.5 ESS (1500cc, Europe)": { "currency": "EUR", "neuf": 18000 },
+        "T77 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 13200 },
+        "B70 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 12000 },
+        "T90 1.5 ESS (1500cc, Europe)": { "currency": "EUR", "neuf": 18200 },
+        "T90 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 16800 },
+        "TANYUE 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 20700 },
+        "T55 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 12200 },
+        "B70S 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 16900 },
+        "T77 PRO 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 13900 },
+        "M9 2.0 ESS (2000cc, China)": { "currency": "USD", "neuf": 27800 }
+      },
+      "BAIC": {
+        "X7 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 16000 },
+        "BJ60 1.5 DSL (1500cc, China)": { "currency": "USD", "neuf": 27900 }
+      },
+      "JAC": {
+        "JS4 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 14000 },
+        "J7 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 11600 },
+        "S3 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 13200 },
+        "S4 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 10300 }
+      },
+      "HYUNDAI": {
+        "TUCSON 1.6 ESS (1600cc, Europe)": { "currency": "EUR", "neuf": 24900 },
+        "TUCSON 1.6 ESS (1600cc, China)": { "currency": "USD", "neuf": 22000 },
+        "TUCSON 1.6 DSL (1600cc, Europe)": { "currency": "EUR", "neuf": 30800 },
+        "TUCSON 2.0 DSL (2000cc, Europe)": { "currency": "EUR", "neuf": 29600 },
+        "TUCSON 1.6 HYB (1600cc, Europe)": { "currency": "EUR", "neuf": 29000 },
+        "TUCSON 1.6 HYB (1600cc, China)": { "currency": "USD", "neuf": 24100 },
+        "CRETA 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 13200 },
+        "CRETA 1.5 DSL (1500cc, China)": { "currency": "USD", "neuf": 15000 },
+        "ELANTRA 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 10500 },
+        "ELANTRA 1.4 HYB (1400cc, China)": { "currency": "USD", "neuf": 23000 },
+        "I10 1.0 ESS (1000cc, Europe)": { "currency": "EUR", "neuf": 13000 },
+        "I10 1.0 ESS (1000cc, China)": { "currency": "USD", "neuf": 13000 },
+        "I10 1.2 ESS (1200cc, China)": { "currency": "USD", "neuf": 13500 },
+        "I20 1.0 ESS (1000cc, Europe)": { "currency": "EUR", "neuf": 17300 },
+        "I20 1.0 ESS (1000cc, China)": { "currency": "USD", "neuf": 14000 },
+        "I20 1.2 ESS (1200cc, Europe)": { "currency": "EUR", "neuf": 15400 },
+        "ACCENT 1.5 ESS (1500cc, Europe)": { "currency": "EUR", "neuf": 15000 },
+        "ACCENT 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 13100 },
+        "BAYON 1.0 ESS (1000cc, Europe)": { "currency": "EUR", "neuf": 17000 },
+        "BAYON 1.0 ESS (1000cc, China)": { "currency": "USD", "neuf": 18000 },
+        "BAYON 1.2 ESS (1200cc, Europe)": { "currency": "EUR", "neuf": 15700 },
+        "BAYON 1.2 ESS (1200cc, China)": { "currency": "USD", "neuf": 14000 },
+        "KONA 1.0 ESS (1000cc, Europe)": { "currency": "EUR", "neuf": 21000 },
+        "KONA 1.6 ESS (1600cc, Europe)": { "currency": "EUR", "neuf": 27000 },
+        "KONA 1.6 HYB (1600cc, Europe)": { "currency": "EUR", "neuf": 22000 },
+        "I30 1.0 HYB (1000cc, Europe)": { "currency": "EUR", "neuf": 23000 },
+        "SANTA FE 1.6 HYB (1600cc, Europe)": { "currency": "EUR", "neuf": 36500 },
+        "VENUE 1.6 ESS (1600cc, China)": { "currency": "USD", "neuf": 23000 }
+      },
+      "KIA": {
+        "KX1 1.2 ESS (1200cc, China)": { "currency": "USD", "neuf": 9000 },
+        "KX1 1.4 ESS (1400cc, China)": { "currency": "USD", "neuf": 9300 },
+        "KX1 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 11500 },
+        "SONAT 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 12800 },
+        "SELTOS 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 11000 },
+        "SPORTAGE 1.5 ESS (1500cc, Europe)": { "currency": "EUR", "neuf": 26000 },
+        "SPORTAGE 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 17000 },
+        "SPORTAGE 1.6 ESS (1600cc, Europe)": { "currency": "EUR", "neuf": 29000 },
+        "SPORTAGE 1.6 ESS (1600cc, China)": { "currency": "USD", "neuf": 17000 },
+        "SPORTAGE 1.6 DSL (1600cc, Europe)": { "currency": "EUR", "neuf": 25700 },
+        "SPORTAGE 1.6 DSL (1600cc, China)": { "currency": "USD", "neuf": 20000 },
+        "SPORTAGE 2.0 DSL (2000cc, China)": { "currency": "USD", "neuf": 23000 },
+        "PICANTO 1.0 ESS (1000cc, Europe)": { "currency": "EUR", "neuf": 11000 },
+        "PICANTO 1.0 ESS (1000cc, China)": { "currency": "USD", "neuf": 11000 },
+        "PICANTO 1.2 ESS (1200cc, Europe)": { "currency": "EUR", "neuf": 14000 },
+        "PICANTO 1.2 ESS (1200cc, China)": { "currency": "USD", "neuf": 12000 },
+        "K3 1.4 ESS (1400cc, China)": { "currency": "USD", "neuf": 11500 },
+        "K3 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 12600 },
+        "K3 1.6 ESS (1600cc, China)": { "currency": "USD", "neuf": 11500 },
+        "SONET 1.2 ESS (1200cc, China)": { "currency": "USD", "neuf": 11500 },
+        "SONET 1.4 ESS (1400cc, China)": { "currency": "USD", "neuf": 12000 },
+        "SONET 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 12800 },
+        "STONIC 1.4 ESS (1400cc, Europe)": { "currency": "EUR", "neuf": 15000 },
+        "STONIC 1.4 ESS (1400cc, China)": { "currency": "USD", "neuf": 14000 },
+        "YIPAO 1.4 ESS (1400cc, China)": { "currency": "USD", "neuf": 8600 },
+        "YIPAO 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 8600 },
+        "SORENTO 1.6 HYB (1600cc, China)": { "currency": "USD", "neuf": 38000 },
+        "SUV 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 27000 },
+        "XCEED 1.5 ESS (1500cc, Europe)": { "currency": "EUR", "neuf": 25100 },
+        "RIO 1.0 ESS (1000cc, Europe)": { "currency": "EUR", "neuf": 16800 },
+        "RIO 1.0 ESS (1000cc, China)": { "currency": "USD", "neuf": 11000 },
+        "RIO 1.2 ESS (1200cc, Europe)": { "currency": "EUR", "neuf": 14300 },
+        "RIO 1.6 ESS (1600cc, China)": { "currency": "USD", "neuf": 12700 }
+      },
+      "FORD": {
+        "Mondeo 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 18100 },
+        "Raptor 2.0 DSL (2000cc, Europe)": { "currency": "EUR", "neuf": 43900 },
+        "Raptor 5.2 ESS (5200cc, China)": { "currency": "USD", "neuf": 50000 },
+        "Tourneo 2.0 DSL (2000cc, Europe)": { "currency": "EUR", "neuf": 26500 },
+        "Tourneo 2.0 DSL (2000cc, China)": { "currency": "USD", "neuf": 26500 },
+        "Ranger 3.0 DSL (3000cc, China)": { "currency": "USD", "neuf": 43200 }
+      },
+      "NISSAN": {
+        "Qashqai 1.3 ESS (1300cc, Europe)": { "currency": "EUR", "neuf": 26700 },
+        "Qashqai 1.3 ESS (1300cc, China)": { "currency": "USD", "neuf": 19500 },
+        "Sylphy 1.6 ESS (1600cc, China)": { "currency": "USD", "neuf": 13000 },
+        "Patrol 5.6 ESS (5600cc, China)": { "currency": "USD", "neuf": 67000 },
+        "X-Trail 1.5 ESS (1500cc, Europe)": { "currency": "EUR", "neuf": 36200 },
+        "Juke 1.0 ESS (1000cc, Europe)": { "currency": "EUR", "neuf": 18800 },
+        "Micra 1.0 ESS (1000cc, Europe)": { "currency": "EUR", "neuf": 16600 }
+      },
+      "CHANGAN": {
+        "Uni-K 2.0 ESS (2000cc, China)": { "currency": "USD", "neuf": 22200 }
+      },
+      "MITSUBISHI": {
+        "L200 2.4 DSL (2400cc, China)": { "currency": "USD", "neuf": 23500 },
+        "Space Star Selec 1.2 ESS (1200cc, Europe)": { "currency": "EUR", "neuf": 13200 }
+      },
+      "SUZUKI": {
+        "Swift 0.8 ESS (800cc, China)": { "currency": "USD", "neuf": 7500 },
+        "Swift 1.2 ESS (1200cc, China)": { "currency": "USD", "neuf": 8800 },
+        "Celerio 0.8 ESS (800cc, China)": { "currency": "USD", "neuf": 6400 },
+        "Celerio 1.0 ESS (1000cc, China)": { "currency": "USD", "neuf": 6600 },
+        "Celerio 1.2 ESS (1200cc, China)": { "currency": "USD", "neuf": 8800 },
+        "Fronx 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 14200 },
+        "Jimny 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 14200 },
+        "Alto 0.8 ESS (800cc, China)": { "currency": "USD", "neuf": 7200 },
+        "Baleno 1.2 ESS (1200cc, China)": { "currency": "USD", "neuf": 9800 },
+        "Baleno 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 11000 },
+        "Dzire 1.2 ESS (1200cc, China)": { "currency": "USD", "neuf": 8800 },
+        "Ertiga 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 10400 },
+        "Grand Vitara 1.4 ESS (1400cc, China)": { "currency": "USD", "neuf": 15600 }
+      },
+      "MG": {
+        "MG 5 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 9500 },
+        "ZS 1.5 ESS (1500cc, Europe)": { "currency": "EUR", "neuf": 14500 },
+        "ZS 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 12800 },
+        "RX5 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 19000 },
+        "MG ONE 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 15500 },
+        "MG 6 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 15500 },
+        "MG 7 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 15600 }
+      },
+      "DFSK": {
+        "Glory 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 7200 },
+        "Fengon 600 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 13300 }
+      },
+      "KAIYI": {
+        "X7 1.6 ESS (1600cc, China)": { "currency": "USD", "neuf": 14500 },
+        "X3 Pro 1.6 ESS (1600cc, China)": { "currency": "USD", "neuf": 9900 },
+        "Station 1.6 ESS (1600cc, China)": { "currency": "USD", "neuf": 9900 }
       }
     };
 
-    const STORAGE_KEY = "eurocars_monthly_db_v2_fr";
+    const STORAGE_KEY = "eurocars_monthly_db_v3_fr";
     const el = (id) => document.getElementById(id);
     const defaultMonth = new Date().toISOString().slice(0, 7);
     el("monthPicker").value = defaultMonth;
@@ -299,8 +879,12 @@
 
     function buildLegacyCars() {
       const list = [];
+      const seen = new Set();
       Object.entries(LEGACY_CATALOG).forEach(([brand, models]) => {
         Object.entries(models).forEach(([model, meta]) => {
+          const key = `${brand}|${model}`.toLowerCase();
+          if (seen.has(key)) return;
+          seen.add(key);
           const buy = Number(meta.neuf) || 0;
           const cur = meta.currency || "EUR";
           list.push({
@@ -464,6 +1048,14 @@
     };
 
     el("btnSeedCatalog").addEventListener("click", seedMonthWithCatalog);
+    el("btnSearchCar").addEventListener("click", render);
+    el("btnClearSearch").addEventListener("click", () => {
+      el("carSearch").value = "";
+      render();
+    });
+    el("carSearch").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") render();
+    });
     ["carSearch", "fxEur", "fxUsd", "displayCur", "monthPicker"].forEach((id) =>
       el(id).addEventListener("input", render)
     );
