@@ -90,7 +90,7 @@
     <header>
       <div>
         <h1>Euro Cars Export · Base de Données Mensuelle</h1>
-        <small style="color:#cbd5e1;">Tijelabine, Boumerdès — Chaque ajout crée une ligne de vente (DZD / EUR / USD)</small>
+        <small style="color:#cbd5e1;">Tijelabine, Boumerdès — Commandes clients, immatriculations, personnel et marges (DZD / EUR / USD)</small>
       </div>
       <div class="controls">
         <label for="monthPicker">Mois :</label>
@@ -123,7 +123,7 @@
     </section>
 
     <section class="kpis">
-      <div class="kpi"><small>Ventes enregistrées</small><strong id="kpiSalesCount">0</strong></div>
+      <div class="kpi"><small>Commandes enregistrées</small><strong id="kpiSalesCount">0</strong></div>
       <div class="kpi"><small>Types de véhicules</small><strong id="kpiTypes">0</strong></div>
       <div class="kpi"><small>Nombre total de véhicules</small><strong id="kpiCars">0</strong></div>
       <div class="kpi"><small>Coûts spécifiques</small><strong id="kpiSpecial">0</strong></div>
@@ -135,9 +135,9 @@
     <div class="two-col">
       <section class="card">
         <div class="card-head">
-          <h2>Ventes véhicules du mois</h2>
+          <h2>Ventes &amp; commandes clients du mois</h2>
           <div class="search-box">
-            <input id="carSearch" placeholder="Ex: AUD, AE, SK, VIN, immat..." style="min-width:210px;" />
+            <input id="carSearch" placeholder="Client, AUD, AE, SK, VIN..." style="min-width:220px;" />
             <button class="secondary" id="btnSearchCar" type="button">Rechercher</button>
             <button class="ghost" id="btnClearSearch" type="button">Réinitialiser</button>
             <button class="secondary" id="btnToggleCarsTable" type="button" aria-expanded="false">Afficher le tableau</button>
@@ -147,6 +147,7 @@
         <div class="grid-form">
           <select id="catalogBrand"><option value="">-- Catalogue : Marque --</option></select>
           <select id="catalogModel"><option value="">-- Catalogue : Modèle --</option></select>
+          <input id="carClient" placeholder="Nom du client (optionnel)" />
           <input id="carBrand" placeholder="Marque" />
           <input id="carModel" placeholder="Modèle" />
           <input id="carVin" placeholder="N° d'immatriculation / VIN" />
@@ -170,11 +171,11 @@
         </div>
 
         <div id="dbNotice" style="display:none;padding:10px 14px;border-radius:10px;margin-bottom:10px;font-weight:700;font-size:0.88rem;"></div>
-        <button id="btnAddCar" type="button">Ajouter un véhicule (nouvelle vente)</button>
+        <button id="btnAddCar" type="button">Ajouter un véhicule (nouvelle commande)</button>
 
         <div class="sale-strip" id="activeSaleStrip" style="display:none;">
           <div class="sale-strip-head">
-            <span id="activeSaleLabel">Ligne de vente active</span>
+            <span id="activeSaleLabel">Ligne de commande active</span>
             <div style="display:flex;gap:6px;align-items:center;">
               <button class="ghost" id="btnPrevSale" type="button">Précédente</button>
               <button class="ghost" id="btnNextSale" type="button">Suivante</button>
@@ -188,7 +189,7 @@
           <table>
             <thead>
               <tr>
-                <th>Véhicule</th>
+                <th>Client &amp; véhicule</th>
                 <th>N° d'immat. / VIN</th>
                 <th>Qté</th>
                 <th>Achat</th>
@@ -918,7 +919,7 @@
       }
     };
 
-    const STORAGE_KEY = "eurocars_sales_db_v2_fr";
+    const STORAGE_KEY = "eurocars_sales_db_v3_fr";
     const el = (id) => document.getElementById(id);
     const defaultMonth = new Date().toISOString().slice(0, 7);
     el("monthPicker").value = defaultMonth;
@@ -1010,6 +1011,7 @@
     function matchesSearch(sale, rawQuery) {
       const q = String(rawQuery || "").trim().toUpperCase();
       if (!q) return true;
+      const clientUpper = String(sale.client || "").toUpperCase();
       const brandUpper = String(sale.brand || "").toUpperCase();
       const modelUpper = String(sale.model || "").toUpperCase();
       const vinUpper = String(sale.vin || "").toUpperCase();
@@ -1017,7 +1019,7 @@
       const aliasTarget = BRAND_ALIASES[q];
       if (aliasTarget && brandUpper === aliasTarget) return true;
       if (brandUpper.startsWith(q)) return true;
-      return `${brandUpper} ${modelUpper} ${originUpper} ${vinUpper}`.includes(q);
+      return `${clientUpper} ${brandUpper} ${modelUpper} ${originUpper} ${vinUpper}`.includes(q);
     }
 
     function loadDB() {
@@ -1068,9 +1070,10 @@
       const dispCur = el("displayCur").value || "DZD";
 
       el("activeSaleLabel").textContent =
-        `Vente #${sales.length - activeSaleIndex} · ${s.date || ""} · Marge : ${fmtCur(fromDzd(profitDzd, dispCur), dispCur)} (${marginPct.toFixed(1)}%)`;
+        `Commande #${sales.length - activeSaleIndex} · ${s.client || "Sans client"} · ${s.date || ""} · Marge : ${fmtCur(fromDzd(profitDzd, dispCur), dispCur)} (${marginPct.toFixed(1)}%)`;
 
       el("activeSaleFields").innerHTML = `
+        <div><label>Client</label><input class="mini-input" value="${escapeHtml(s.client || "")}" onchange="updateSale(${activeSaleIndex}, 'client', this.value)" /></div>
         <div><label>Marque</label><input class="mini-input" value="${escapeHtml(s.brand)}" onchange="updateSale(${activeSaleIndex}, 'brand', this.value)" /></div>
         <div><label>Modèle</label><input class="mini-input" value="${escapeHtml(s.model)}" onchange="updateSale(${activeSaleIndex}, 'model', this.value)" /></div>
         <div><label>N° d'immat. / VIN</label><input class="reg-input" value="${escapeHtml(s.vin || "")}" onchange="updateSale(${activeSaleIndex}, 'vin', this.value)" /></div>
@@ -1124,7 +1127,7 @@
 
         const tr = document.createElement("tr");
         tr.innerHTML = `
-          <td><strong>${escapeHtml(s.brand)} ${escapeHtml(s.model)}</strong><br><small style="color:#64748b;">${escapeHtml(s.origin || "")} · ${escapeHtml(s.date || "")}</small></td>
+          <td><strong>${escapeHtml(s.client || "Sans client")}</strong> — ${escapeHtml(s.brand)} ${escapeHtml(s.model)}<br><small style="color:#64748b;">${escapeHtml(s.origin || "")} · ${escapeHtml(s.date || "")}</small></td>
           <td><input class="reg-input" type="text" value="${escapeHtml(s.vin || "")}" onchange="updateSale(${idx}, 'vin', this.value)" /></td>
           <td>${qty}</td>
           <td>${fmtCur(s.buy || 0, s.buyCur || "EUR")}</td>
@@ -1173,7 +1176,7 @@
       const sale = db[month]?.sales?.[index];
       if (!sale) return;
       if (field === "vin") sale.vin = String(val || "").trim().toUpperCase();
-      else if (["brand", "model", "origin", "buyCur", "sellCur", "costCur"].includes(field)) sale[field] = val;
+      else if (["client", "brand", "model", "origin", "buyCur", "sellCur", "costCur"].includes(field)) sale[field] = val;
       else sale[field] = field === "qty" ? Math.max(1, Number(val) || 1) : Math.max(0, Number(val) || 0);
       saveDB(db);
       render();
@@ -1198,10 +1201,11 @@
     };
 
     el("btnAddCar").addEventListener("click", () => {
+      const client = el("carClient").value.trim();
       const brand = el("carBrand").value.trim();
       const model = el("carModel").value.trim();
       if (!brand || !model) {
-        showMsg("Veuillez renseigner la marque et le modèle pour créer une vente.", true);
+        showMsg("Veuillez renseigner la marque et le modèle pour créer une commande.", true);
         return;
       }
       const month = el("monthPicker").value || defaultMonth;
@@ -1210,6 +1214,7 @@
       const newSale = {
         id: "SALE-" + Date.now(),
         date: new Date().toISOString().slice(0, 10),
+        client,
         brand,
         model,
         vin: el("carVin").value.trim().toUpperCase(),
@@ -1226,10 +1231,10 @@
       saveDB(db);
       activeSaleIndex = 0;
       el("carSearch").value = "";
-      ["carBrand", "carModel", "carVin", "carBuy", "carSell", "carCost"].forEach((id) => (el(id).value = ""));
+      ["carClient", "carBrand", "carModel", "carVin", "carBuy", "carSell", "carCost"].forEach((id) => (el(id).value = ""));
       el("carQty").value = "1";
       render();
-      showMsg(`Nouvelle ligne de vente enregistrée : ${brand} ${model}`);
+      showMsg(`Commande enregistrée${client ? " pour " + client : ""} : ${brand} ${model}`);
     });
 
     el("btnPrevSale").addEventListener("click", () => {
