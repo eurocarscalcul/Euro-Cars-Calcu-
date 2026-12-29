@@ -148,8 +148,6 @@
           <select id="catalogBrand"><option value="">-- Catalogue : Marque --</option></select>
           <select id="catalogModel"><option value="">-- Catalogue : Modèle --</option></select>
           <input id="carClient" placeholder="Nom du client (optionnel)" />
-          <input id="carBrand" placeholder="Marque" />
-          <input id="carModel" placeholder="Modèle" />
           <input id="carVin" placeholder="N° d'immatriculation / VIN" />
           <select id="carOrigin">
             <option value="Europe">Europe</option>
@@ -998,8 +996,6 @@
         const model = mSel.value;
         const meta = LEGACY_CATALOG[brand]?.[model];
         if (!meta) return;
-        el("carBrand").value = brand;
-        el("carModel").value = model;
         el("carOrigin").value = model.includes("Europe") ? "Europe" : "China";
         el("carBuy").value = meta.neuf;
         el("carBuyCur").value = meta.currency;
@@ -1202,10 +1198,10 @@
 
     el("btnAddCar").addEventListener("click", () => {
       const client = el("carClient").value.trim();
-      const brand = el("carBrand").value.trim();
-      const model = el("carModel").value.trim();
+      const brand = el("catalogBrand").value.trim();
+      const model = el("catalogModel").value.trim();
       if (!brand || !model) {
-        showMsg("Veuillez renseigner la marque et le modèle pour créer une commande.", true);
+        showMsg("Veuillez sélectionner la marque et le modèle dans le catalogue.", true);
         return;
       }
       const month = el("monthPicker").value || defaultMonth;
@@ -1231,7 +1227,9 @@
       saveDB(db);
       activeSaleIndex = 0;
       el("carSearch").value = "";
-      ["carClient", "carBrand", "carModel", "carVin", "carBuy", "carSell", "carCost"].forEach((id) => (el(id).value = ""));
+      el("catalogBrand").value = "";
+      el("catalogModel").innerHTML = `<option value="">-- Catalogue : Modèle --</option>`;
+      ["carClient", "carVin", "carBuy", "carSell", "carCost"].forEach((id) => (el(id).value = ""));
       el("carQty").value = "1";
       render();
       showMsg(`Commande enregistrée${client ? " pour " + client : ""} : ${brand} ${model}`);
