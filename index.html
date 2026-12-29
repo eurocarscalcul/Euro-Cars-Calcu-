@@ -17,7 +17,7 @@
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body { font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--navy); padding: 20px; }
-    .wrap { max-width: 1320px; margin: 0 auto; display: grid; gap: 16px; }
+    .wrap { max-width: 1380px; margin: 0 auto; display: grid; gap: 16px; }
     header {
       background: var(--navy); color: #fff; padding: 18px 22px; border-radius: var(--radius);
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
@@ -57,9 +57,10 @@
     th { background: #f8fafc; font-weight: 800; position: sticky; top: 0; z-index: 2; }
     .profit-ok { color: var(--ok); font-weight: 800; }
     .profit-bad { color: var(--accent); font-weight: 800; }
-    .two-col { display: grid; grid-template-columns: 1.7fr 1fr; gap: 16px; }
-    .tbl-wrap { max-height: 520px; overflow: auto; border: 1px solid var(--border); border-radius: 10px; margin-top: 12px; }
+    .two-col { display: grid; grid-template-columns: 1.85fr 1fr; gap: 16px; }
+    .tbl-wrap { max-height: 540px; overflow: auto; border: 1px solid var(--border); border-radius: 10px; margin-top: 12px; }
     .mini-input { width: 82px; padding: 4px 6px; font-size: 0.8rem; }
+    .reg-input { width: 128px; padding: 4px 6px; font-size: 0.8rem; text-transform: uppercase; }
     .mini-sel { width: 62px; padding: 4px 2px; font-size: 0.78rem; }
     @media (max-width: 1020px) { .two-col { grid-template-columns: 1fr; } }
   </style>
@@ -69,7 +70,7 @@
     <header>
       <div>
         <h1>Euro Cars Export · Base de Données Mensuelle</h1>
-        <small style="color:#cbd5e1;">Tijelabine, Boumerdès — Véhicules, personnel, coûts spécifiques et marges en DZD / EUR / USD</small>
+        <small style="color:#cbd5e1;">Tijelabine, Boumerdès — Véhicules, immatriculations, personnel, coûts spécifiques et marges (DZD / EUR / USD)</small>
       </div>
       <div class="controls">
         <label for="monthPicker">Mois :</label>
@@ -116,7 +117,7 @@
         <div class="card-head">
           <h2>Véhicules du mois</h2>
           <div class="search-box">
-            <input id="carSearch" placeholder="Rechercher marque, modèle ou VIN..." style="min-width:220px;" />
+            <input id="carSearch" placeholder="Ex: AUD, AE, SK, VIN, immat..." style="min-width:220px;" />
             <button class="secondary" id="btnSearchCar" type="button">Rechercher</button>
             <button class="ghost" id="btnClearSearch" type="button">Réinitialiser</button>
           </div>
@@ -125,7 +126,7 @@
         <div class="grid-form">
           <input id="carBrand" placeholder="Marque" />
           <input id="carModel" placeholder="Modèle" />
-          <input id="carVin" placeholder="VIN (optionnel)" />
+          <input id="carVin" placeholder="N° d'immatriculation / VIN" />
           <select id="carOrigin">
             <option value="Europe">Europe</option>
             <option value="China">China</option>
@@ -151,6 +152,7 @@
             <thead>
               <tr>
                 <th>Véhicule</th>
+                <th>N° d'immat. / VIN</th>
                 <th>Qté</th>
                 <th>Achat</th>
                 <th>Vente</th>
@@ -197,6 +199,29 @@
   </div>
 
   <script>
+    const BRAND_ALIASES = {
+      "AUD": "AUDI",
+      "AE": "AUDI",
+      "SK": "SKODA",
+      "VW": "VOLKSWAGEN",
+      "VOLK": "VOLKSWAGEN",
+      "MB": "MERCEDES",
+      "MER": "MERCEDES",
+      "PG": "PEUGEOT",
+      "PEU": "PEUGEOT",
+      "LR": "LAND ROVER",
+      "LAND": "LAND ROVER",
+      "HY": "HYUNDAI",
+      "HYU": "HYUNDAI",
+      "RN": "RENAULT",
+      "REN": "RENAULT",
+      "GW": "GREAT WALL",
+      "CH": "CHERY",
+      "JET": "JETOUR",
+      "TOY": "TOYOTA",
+      "POR": "PORSCHE"
+    };
+
     const LEGACY_CATALOG = {
       "AUDI": {
         "A6 2.0 ESS (2000cc, Europe)": { "currency": "EUR", "neuf": 55600 },
@@ -842,12 +867,33 @@
       }
     };
 
-    const STORAGE_KEY = "eurocars_monthly_db_v3_fr";
+    const STORAGE_KEY = "eurocars_monthly_db_v6_fr";
     const el = (id) => document.getElementById(id);
     const defaultMonth = new Date().toISOString().slice(0, 7);
     el("monthPicker").value = defaultMonth;
-
     const curSymbol = { DZD: "DA", EUR: "€", USD: "$" };
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function showMsg(text, isError = false) {
+      let box = el("dbNotice");
+      if (!box) {
+        box = document.createElement("div");
+        box.id = "dbNotice";
+        box.style.cssText = "padding:10px 14px;border-radius:10px;margin-bottom:10px;font-weight:700;font-size:0.88rem;";
+        el("btnAddCar").insertAdjacentElement("beforebegin", box);
+      }
+      box.textContent = text;
+      box.style.background = isError ? "#fef2f2" : "#f0fdf4";
+      box.style.color = isError ? "#b91c1c" : "#15803d";
+      box.style.border = isError ? "1px solid #fecaca" : "1px solid #bbf7d0";
+    }
 
     function getFx() {
       return {
@@ -875,6 +921,24 @@
       return ["DZD", "EUR", "USD"]
         .map((c) => `<option value="${c}" ${c === selected ? "selected" : ""}>${c}</option>`)
         .join("");
+    }
+
+    function matchesSearch(car, rawQuery) {
+      const q = String(rawQuery || "").trim().toUpperCase();
+      if (!q) return true;
+
+      const brandUpper = String(car.brand || "").toUpperCase();
+      const modelUpper = String(car.model || "").toUpperCase();
+      const vinUpper = String(car.vin || "").toUpperCase();
+      const originUpper = String(car.origin || "").toUpperCase();
+
+      const aliasTarget = BRAND_ALIASES[q];
+      if (aliasTarget && brandUpper === aliasTarget) return true;
+
+      if (brandUpper.startsWith(q)) return true;
+      if (`${brandUpper} ${modelUpper} ${originUpper} ${vinUpper}`.includes(q)) return true;
+
+      return false;
     }
 
     function buildLegacyCars() {
@@ -930,13 +994,14 @@
       db[month] = current;
       saveDB(db);
       render();
+      showMsg(`Catalogue synchronisé (${additions.length} ajout(s)).`);
     }
 
     function render() {
       const month = el("monthPicker").value || defaultMonth;
       const data = ensureMonthData(month, month === defaultMonth);
       const dispCur = el("displayCur").value || "DZD";
-      const q = (el("carSearch").value || "").trim().toLowerCase();
+      const q = el("carSearch").value || "";
 
       const typesSet = new Set();
       let totalCars = 0;
@@ -965,12 +1030,12 @@
         totalSpecialDzd += costDzd * qty;
         totalGrossProfitDzd += profitDzd;
 
-        const hay = `${c.brand} ${c.model} ${c.origin} ${c.vin || ""}`.toLowerCase();
-        if (q && !hay.includes(q)) return;
+        if (!matchesSearch(c, q)) return;
 
         const tr = document.createElement("tr");
         tr.innerHTML = `
-          <td><strong>${c.brand} ${c.model}</strong><br><small style="color:#64748b;">${c.origin}${c.vin ? " · " + c.vin : ""}</small></td>
+          <td><strong>${escapeHtml(c.brand)} ${escapeHtml(c.model)}</strong><br><small style="color:#64748b;">${escapeHtml(c.origin)}</small></td>
+          <td><input class="reg-input" type="text" value="${escapeHtml(c.vin || "")}" placeholder="N° immat. / VIN" onchange="updateCar(${idx}, 'vin', this.value)" /></td>
           <td><input class="mini-input" style="width:52px;" type="number" min="1" value="${qty}" onchange="updateCar(${idx}, 'qty', this.value)" /></td>
           <td>
             <div class="pair">
@@ -1007,8 +1072,8 @@
         totalStaffDzd += netDzd;
         const tr = document.createElement("tr");
         tr.innerHTML = `
-          <td><strong>${s.name}</strong><br><small style="color:#64748b;">${sCur}</small></td>
-          <td>${s.role || "-"}</td>
+          <td><strong>${escapeHtml(s.name)}</strong><br><small style="color:#64748b;">${escapeHtml(sCur)}</small></td>
+          <td>${escapeHtml(s.role || "-")}</td>
           <td>${fmtCur(net, sCur)}</td>
           <td><button class="ghost" onclick="removeItem('staff', ${idx})">Suppr.</button></td>
         `;
@@ -1029,7 +1094,9 @@
       const month = el("monthPicker").value || defaultMonth;
       const db = loadDB();
       if (!db[month]?.cars?.[index]) return;
-      if (["buyCur", "sellCur", "costCur"].includes(field)) {
+      if (field === "vin") {
+        db[month].cars[index].vin = String(val || "").trim().toUpperCase();
+      } else if (["buyCur", "sellCur", "costCur"].includes(field)) {
         db[month].cars[index][field] = val;
       } else {
         db[month].cars[index][field] = field === "qty" ? Math.max(1, Number(val) || 1) : (Number(val) || 0);
@@ -1063,46 +1130,59 @@
     el("btnAddCar").addEventListener("click", () => {
       const brand = el("carBrand").value.trim();
       const model = el("carModel").value.trim();
-      if (!brand || !model) return;
+      if (!brand || !model) {
+        showMsg("Veuillez renseigner la marque et le modèle avant d'ajouter.", true);
+        return;
+      }
       const month = el("monthPicker").value || defaultMonth;
       const db = loadDB();
-      if (!db[month]) db[month] = { cars: [], staff: [] };
+      if (!db[month] || !Array.isArray(db[month].cars)) {
+        db[month] = { cars: [], staff: [] };
+      }
       db[month].cars.unshift({
         brand,
         model,
         vin: el("carVin").value.trim().toUpperCase(),
         origin: el("carOrigin").value,
         qty: Math.max(1, Number(el("carQty").value) || 1),
-        buy: Number(el("carBuy").value) || 0,
+        buy: Math.max(0, Number(el("carBuy").value) || 0),
         buyCur: el("carBuyCur").value,
-        sell: Number(el("carSell").value) || 0,
+        sell: Math.max(0, Number(el("carSell").value) || 0),
         sellCur: el("carSellCur").value,
-        cost: Number(el("carCost").value) || 0,
+        cost: Math.max(0, Number(el("carCost").value) || 0),
         costCur: el("carCostCur").value
       });
       saveDB(db);
+      el("carSearch").value = "";
       ["carBrand", "carModel", "carVin", "carBuy", "carSell", "carCost"].forEach((id) => (el(id).value = ""));
       el("carQty").value = "1";
       render();
+      showMsg(`Véhicule ajouté : ${brand} ${model}`);
     });
 
     el("btnAddStaff").addEventListener("click", () => {
       const name = el("staffName").value.trim();
-      if (!name) return;
+      if (!name) {
+        showMsg("Veuillez renseigner le nom de l'employé.", true);
+        return;
+      }
       const month = el("monthPicker").value || defaultMonth;
       const db = loadDB();
-      if (!db[month]) db[month] = { cars: [], staff: [] };
+      if (!db[month] || !Array.isArray(db[month].staff)) {
+        db[month] = { cars: [], staff: [] };
+      }
       db[month].staff.push({
         name,
         role: el("staffRole").value.trim(),
         cur: el("staffCur").value,
-        base: Number(el("staffBase").value) || 0,
-        comm: Number(el("staffComm").value) || 0,
-        ded: Number(el("staffDed").value) || 0
+        base: Math.max(0, Number(el("staffBase").value) || 0),
+        comm: Math.max(0, Number(el("staffComm").value) || 0),
+        ded: Math.max(0, Number(el("staffDed").value) || 0)
       });
       saveDB(db);
       ["staffName", "staffRole", "staffBase", "staffComm", "staffDed"].forEach((id) => (el(id).value = ""));
       render();
+      showMsg(`Employé ajouté : ${name}`);
     });
 
     el("btnExport").addEventListener("click", () => {
@@ -1124,8 +1204,11 @@
         if (parsed && typeof parsed === "object") {
           saveDB({ ...loadDB(), ...parsed });
           render();
+          showMsg("Import JSON réussi.");
         }
-      } catch (_) {}
+      } catch (_) {
+        showMsg("Fichier JSON invalide.", true);
+      }
     });
 
     render();
