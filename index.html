@@ -75,10 +75,10 @@
     .card-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
     .card h2 { font-size: 1.05rem; }
     .search-box { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-    .grid-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-bottom: 10px; }
+    .grid-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 8px; margin-bottom: 10px; }
     .pair { display: flex; gap: 4px; }
     .pair input { flex: 1; min-width: 0; }
-    .pair select { width: 76px; padding: 8px 4px; }
+    .pair select { width: 84px; padding: 8px 4px; }
 
     .sale-strip {
       margin-top: 12px;
@@ -94,7 +94,7 @@
     }
     .sale-row-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
       gap: 8px;
       align-items: center;
     }
@@ -111,6 +111,18 @@
       font-size: 0.74rem;
       font-weight: 700;
     }
+    .pay-pill {
+      display: inline-block;
+      margin-top: 4px;
+      margin-inline-start: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 1px solid #bfdbfe;
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
 
     table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
     th, td { padding: 8px 6px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; }
@@ -121,7 +133,7 @@
     .tbl-wrap { max-height: 540px; overflow: auto; border: 1px solid var(--border); border-radius: 10px; margin-top: 12px; }
     .mini-input { width: 100%; padding: 6px 7px; font-size: 0.82rem; }
     .reg-input { width: 100%; padding: 6px 7px; font-size: 0.82rem; text-transform: uppercase; }
-    .mini-sel { width: 68px; padding: 6px 4px; font-size: 0.8rem; }
+    .mini-sel { width: 76px; padding: 6px 4px; font-size: 0.8rem; }
     @media (max-width: 1020px) { .two-col { grid-template-columns: 1fr; } }
   </style>
 </head>
@@ -130,7 +142,7 @@
     <header>
       <div>
         <h1>Euro Cars Export · Base de Données Mensuelle</h1>
-        <small style="color:#cbd5e1;">Tijelabine, Boumerdès — Commandes clients, recommandations direction, immatriculations et marges (DZD / EUR / USD)</small>
+        <small style="color:#cbd5e1;">Tijelabine, Boumerdès — Commandes clients, acomptes (% / montant), recommandations direction et marges (DZD / EUR / USD)</small>
       </div>
       <div class="controls">
         <label for="monthPicker">Mois :</label>
@@ -212,6 +224,14 @@
             <input id="carCost" type="number" min="0" step="0.01" placeholder="Coûts spécifiques" />
             <select id="carCostCur"><option value="DZD">DZD</option><option value="EUR">EUR</option><option value="USD">USD</option></select>
           </div>
+          <div class="pair" title="Choisir Pourcentage (%) ou Montant fixe payé par le client">
+            <select id="carPayType">
+              <option value="percent">Pourcentage (%)</option>
+              <option value="amount">Montant fixe</option>
+            </select>
+            <input id="carPayValue" type="number" min="0" step="0.01" placeholder="Ex: 30% ou 5000" />
+            <select id="carPayCur"><option value="DZD">DZD</option><option value="EUR">EUR</option><option value="USD">USD</option></select>
+          </div>
         </div>
 
         <div id="dbNotice" style="display:none;padding:10px 14px;border-radius:10px;margin-bottom:10px;font-weight:700;font-size:0.88rem;"></div>
@@ -238,7 +258,7 @@
                 <th>Qté</th>
                 <th>Achat</th>
                 <th>Vente</th>
-                <th>Coûts spéc.</th>
+                <th>Payé / Reste</th>
                 <th>Marge</th>
                 <th>%</th>
                 <th></th>
@@ -366,7 +386,7 @@
       "PORSCHE": { "Macan 2.0 ESS (2000cc, Europe)": { "currency": "EUR", "neuf": 59700 } }
     };
 
-    const STORAGE_KEY = "eurocars_sales_db_v4_fr";
+    const STORAGE_KEY = "eurocars_sales_db_v5_fr";
     const FOREX_SOURCE_URL = "https://www.forexalgerie.com/";
     const FX_CACHE_KEY = "eurocars_forex_cache_v1";
     const el = (id) => document.getElementById(id);
@@ -462,6 +482,15 @@
         .join("");
     }
 
+    function payTypeOptions(selected) {
+      return [
+        { v: "percent", l: "Pourcentage (%)" },
+        { v: "amount", l: "Montant fixe" }
+      ]
+        .map((o) => `<option value="${o.v}" ${o.v === selected ? "selected" : ""}>${o.l}</option>`)
+        .join("");
+    }
+
     function applyFxRates(eur, usd, sourceLabel) {
       const eurVal = Number(eur);
       const usdVal = Number(usd);
@@ -543,6 +572,7 @@
         el("carBuyCur").value = meta.currency;
         el("carSell").value = Math.round(meta.neuf * 1.12);
         el("carSellCur").value = meta.currency;
+        el("carPayCur").value = meta.currency;
       });
     }
 
@@ -590,10 +620,27 @@
       const buyDzd = toDzd(s.buy, s.buyCur || "EUR");
       const sellDzd = toDzd(s.sell, s.sellCur || "DZD");
       const costDzd = toDzd(s.cost, s.costCur || "DZD");
+      const totalSellDzd = sellDzd * qty;
+
+      const payType = s.payType === "amount" ? "amount" : "percent";
+      const payVal = Math.max(0, Number(s.payValue) || 0);
+      const payCur = s.payCur || s.sellCur || "DZD";
+
+      let paidDzd = 0;
+      let paidPct = 0;
+      if (payType === "percent") {
+        paidPct = Math.min(100, payVal);
+        paidDzd = (totalSellDzd * paidPct) / 100;
+      } else {
+        paidDzd = Math.min(totalSellDzd, toDzd(payVal, payCur));
+        paidPct = totalSellDzd > 0 ? (paidDzd / totalSellDzd) * 100 : 0;
+      }
+      const remainingDzd = Math.max(0, totalSellDzd - paidDzd);
+
       const profitDzd = (sellDzd - buyDzd - costDzd) * qty;
       const baseDzd = (buyDzd + costDzd) * qty;
       const marginPct = baseDzd > 0 ? (profitDzd / baseDzd) * 100 : 0;
-      return { qty, profitDzd, marginPct, costDzd };
+      return { qty, profitDzd, marginPct, costDzd, payType, payVal, paidDzd, paidPct, remainingDzd };
     }
 
     function renderActiveSaleStrip(sales) {
@@ -605,11 +652,11 @@
       strip.style.display = "block";
       activeSaleIndex = Math.max(0, Math.min(activeSaleIndex, sales.length - 1));
       const s = sales[activeSaleIndex];
-      const { profitDzd, marginPct } = calcSale(s);
+      const { profitDzd, marginPct, paidDzd, paidPct, remainingDzd } = calcSale(s);
       const dispCur = el("displayCur").value || "DZD";
 
       el("activeSaleLabel").textContent =
-        `Commande #${sales.length - activeSaleIndex} · ${s.client || "Sans client"} · ${s.date || ""} · Marge : ${fmtCur(fromDzd(profitDzd, dispCur), dispCur)} (${marginPct.toFixed(1)}%)`;
+        `Commande #${sales.length - activeSaleIndex} · ${s.client || "Sans client"} · Payé : ${fmtCur(fromDzd(paidDzd, dispCur), dispCur)} (${paidPct.toFixed(1)}%) · Reste : ${fmtCur(fromDzd(remainingDzd, dispCur), dispCur)} · Marge : ${fmtCur(fromDzd(profitDzd, dispCur), dispCur)} (${marginPct.toFixed(1)}%)`;
 
       el("activeSaleFields").innerHTML = `
         <div><label>Client</label><input class="mini-input" value="${escapeHtml(s.client || "")}" onchange="updateSale(${activeSaleIndex}, 'client', this.value)" /></div>
@@ -633,10 +680,11 @@
           </div>
         </div>
         <div>
-          <label>Coûts spéc.</label>
+          <label>Paiement client (% / montant)</label>
           <div class="pair">
-            <input class="mini-input" type="number" step="0.01" value="${s.cost || 0}" onchange="updateSale(${activeSaleIndex}, 'cost', this.value)" />
-            <select class="mini-sel" onchange="updateSale(${activeSaleIndex}, 'costCur', this.value)">${curOptions(s.costCur || "DZD")}</select>
+            <select class="mini-sel" style="width:92px;" onchange="updateSale(${activeSaleIndex}, 'payType', this.value)">${payTypeOptions(s.payType || "percent")}</select>
+            <input class="mini-input" type="number" step="0.01" value="${s.payValue || 0}" onchange="updateSale(${activeSaleIndex}, 'payValue', this.value)" />
+            <select class="mini-sel" onchange="updateSale(${activeSaleIndex}, 'payCur', this.value)">${curOptions(s.payCur || "DZD")}</select>
           </div>
         </div>
       `;
@@ -657,7 +705,7 @@
       carsBody.innerHTML = "";
 
       data.sales.forEach((s, idx) => {
-        const { qty, profitDzd, marginPct, costDzd } = calcSale(s);
+        const { qty, profitDzd, marginPct, costDzd, payType, payVal, paidDzd, paidPct, remainingDzd } = calcSale(s);
         typesSet.add(`${s.brand}|${s.model}`.toLowerCase());
         totalCars += qty;
         totalSpecialDzd += costDzd * qty;
@@ -668,15 +716,17 @@
         const managerBadge = s.managerNote
           ? `<br><span class="manager-pill">Direction : ${escapeHtml(s.managerNote)}</span>`
           : "";
+        const payLabel = payType === "percent" ? `${payVal}%` : fmtCur(payVal, s.payCur || "DZD");
+        const payBadge = `<span class="pay-pill">Payé : ${payLabel} (${paidPct.toFixed(0)}%)</span>`;
 
         const tr = document.createElement("tr");
         tr.innerHTML = `
-          <td><strong>${escapeHtml(s.client || "Sans client")}</strong> — ${escapeHtml(s.brand)} ${escapeHtml(s.model)}<br><small style="color:#64748b;">${escapeHtml(s.origin || "")} · ${escapeHtml(s.date || "")}</small>${managerBadge}</td>
+          <td><strong>${escapeHtml(s.client || "Sans client")}</strong> — ${escapeHtml(s.brand)} ${escapeHtml(s.model)}<br><small style="color:#64748b;">${escapeHtml(s.origin || "")} · ${escapeHtml(s.date || "")}</small>${managerBadge}${payBadge}</td>
           <td><input class="reg-input" type="text" value="${escapeHtml(s.vin || "")}" onchange="updateSale(${idx}, 'vin', this.value)" /></td>
           <td>${qty}</td>
           <td>${fmtCur(s.buy || 0, s.buyCur || "EUR")}</td>
           <td>${fmtCur(s.sell || 0, s.sellCur || "DZD")}</td>
-          <td>${fmtCur(s.cost || 0, s.costCur || "DZD")}</td>
+          <td><strong>${fmtCur(fromDzd(paidDzd, dispCur), dispCur)}</strong><br><small style="color:#64748b;">Reste : ${fmtCur(fromDzd(remainingDzd, dispCur), dispCur)}</small></td>
           <td class="${profitDzd >= 0 ? "profit-ok" : "profit-bad"}">${fmtCur(fromDzd(profitDzd, dispCur), dispCur)}</td>
           <td>${marginPct.toFixed(1)}%</td>
           <td><button class="ghost" onclick="removeSale(${idx})">Suppr.</button></td>
@@ -719,7 +769,7 @@
       const sale = db[month]?.sales?.[index];
       if (!sale) return;
       if (field === "vin") sale.vin = String(val || "").trim().toUpperCase();
-      else if (["client", "managerNote", "brand", "model", "origin", "buyCur", "sellCur", "costCur"].includes(field)) sale[field] = val;
+      else if (["client", "managerNote", "brand", "model", "origin", "buyCur", "sellCur", "costCur", "payType", "payCur"].includes(field)) sale[field] = val;
       else sale[field] = field === "qty" ? Math.max(1, Number(val) || 1) : Math.max(0, Number(val) || 0);
       saveDB(db);
       render();
@@ -770,7 +820,10 @@
         sell: Math.max(0, Number(el("carSell").value) || 0),
         sellCur: el("carSellCur").value,
         cost: Math.max(0, Number(el("carCost").value) || 0),
-        costCur: el("carCostCur").value
+        costCur: el("carCostCur").value,
+        payType: el("carPayType").value,
+        payValue: Math.max(0, Number(el("carPayValue").value) || 0),
+        payCur: el("carPayCur").value
       };
       db[month].sales.unshift(newSale);
       saveDB(db);
@@ -778,8 +831,9 @@
       el("carSearch").value = "";
       el("catalogBrand").value = "";
       el("catalogModel").innerHTML = `<option value="">-- Catalogue : Modèle --</option>`;
-      ["carClient", "carManagerNote", "carVin", "carBuy", "carSell", "carCost"].forEach((id) => (el(id).value = ""));
+      ["carClient", "carManagerNote", "carVin", "carBuy", "carSell", "carCost", "carPayValue"].forEach((id) => (el(id).value = ""));
       el("carQty").value = "1";
+      el("carPayType").value = "percent";
       render();
       showMsg(`Commande enregistrée${client ? " pour " + client : ""} : ${brand} ${model}`);
     });
@@ -856,16 +910,17 @@
       const headers = [
         "ID", "Date", "Client", "Recommandation_Directeur", "Marque", "Modele",
         "VIN_Immat", "Origine", "Quantite", "Achat", "Devise_Achat",
-        "Vente", "Devise_Vente", "Couts_Specifiques", "Devise_Couts",
-        "Profit_DZD", "Marge_Pct"
+        "Vente", "Devise_Vente", "Type_Paiement", "Valeur_Paiement", "Devise_Paiement",
+        "Paye_DZD", "Reste_DZD", "Profit_DZD", "Marge_Pct"
       ];
       const rows = sales.map((s) => {
-        const { qty, profitDzd, marginPct } = calcSale(s);
+        const { qty, profitDzd, marginPct, payType, payVal, paidDzd, remainingDzd } = calcSale(s);
         return [
           s.id || "", s.date || "", s.client || "", s.managerNote || "",
           s.brand || "", s.model || "", s.vin || "", s.origin || "",
           qty, s.buy || 0, s.buyCur || "EUR", s.sell || 0, s.sellCur || "DZD",
-          s.cost || 0, s.costCur || "DZD", profitDzd.toFixed(2), marginPct.toFixed(2)
+          payType, payVal, s.payCur || "DZD", paidDzd.toFixed(2), remainingDzd.toFixed(2),
+          profitDzd.toFixed(2), marginPct.toFixed(2)
         ].map(escapeCsv).join(";");
       });
       const csv = "\uFEFF" + [headers.map(escapeCsv).join(";"), ...rows].join("\n");
