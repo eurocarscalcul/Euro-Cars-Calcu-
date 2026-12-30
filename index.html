@@ -38,10 +38,18 @@
     .fx-group label { font-size: 0.85rem; font-weight: 700; color: var(--muted); }
     .fx-input { width: 105px; }
 
-    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 12px; }
     .kpi { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 15px; }
     .kpi small { color: var(--muted); font-weight: 700; display: block; margin-bottom: 4px; }
-    .kpi strong { font-size: 1.25rem; }
+    .kpi strong { font-size: 1.2rem; display: block; }
+    .kpi-sub {
+      display: block;
+      margin-top: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+      line-height: 1.45;
+    }
 
     .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; }
     .card-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
@@ -130,7 +138,7 @@
         <button class="ghost" id="btnSyncForex" type="button">Actualiser Forex</button>
       </div>
       <div class="fx-group">
-        <label for="displayCur">Devise d'affichage des totaux :</label>
+        <label for="displayCur">Devise principale :</label>
         <select id="displayCur">
           <option value="DZD">DZD (DA)</option>
           <option value="EUR">EUR (€)</option>
@@ -393,6 +401,23 @@
       return `${Number(amountInDisplayCur || 0).toLocaleString("fr-FR", { maximumFractionDigits: 2 })} ${curSymbol[cur] || cur}`;
     }
 
+    function fmtTriCur(dzdAmount, primaryCur = "DZD") {
+      const order = ["EUR", "USD", "DZD"].includes(primaryCur)
+        ? [primaryCur, ...["EUR", "USD", "DZD"].filter((c) => c !== primaryCur)]
+        : ["EUR", "USD", "DZD"];
+      const [mainCur, sub1, sub2] = order;
+      const mainVal = fmtCur(fromDzd(dzdAmount, mainCur), mainCur);
+      const subText = `${fmtCur(fromDzd(dzdAmount, sub1), sub1)} · ${fmtCur(fromDzd(dzdAmount, sub2), sub2)}`;
+      return { mainVal, subText };
+    }
+
+    function setKpiTri(id, dzdAmount, primaryCur, colorClass = "") {
+      const target = el(id);
+      const { mainVal, subText } = fmtTriCur(dzdAmount, primaryCur);
+      target.innerHTML = `${mainVal}<span class="kpi-sub">${subText}</span>`;
+      target.className = colorClass;
+    }
+
     function curOptions(selected) {
       return ["DZD", "EUR", "USD"]
         .map((c) => `<option value="${c}" ${c === selected ? "selected" : ""}>${c}</option>`)
@@ -644,11 +669,10 @@
       el("kpiSalesCount").textContent = data.sales.length;
       el("kpiTypes").textContent = typesSet.size;
       el("kpiCars").textContent = totalCars;
-      el("kpiSpecial").textContent = fmtCur(fromDzd(totalSpecialDzd, dispCur), dispCur);
-      el("kpiStaff").textContent = fmtCur(fromDzd(totalStaffDzd, dispCur), dispCur);
-      el("kpiGrossProfit").textContent = fmtCur(fromDzd(totalGrossProfitDzd, dispCur), dispCur);
-      el("kpiNetProfit").textContent = fmtCur(fromDzd(netProfitDzd, dispCur), dispCur);
-      el("kpiNetProfit").className = netProfitDzd >= 0 ? "profit-ok" : "profit-bad";
+      setKpiTri("kpiSpecial", totalSpecialDzd, dispCur);
+      setKpiTri("kpiStaff", totalStaffDzd, dispCur);
+      setKpiTri("kpiGrossProfit", totalGrossProfitDzd, dispCur, totalGrossProfitDzd >= 0 ? "profit-ok" : "profit-bad");
+      setKpiTri("kpiNetProfit", netProfitDzd, dispCur, netProfitDzd >= 0 ? "profit-ok" : "profit-bad");
     }
 
     window.updateSale = (index, field, val) => {
