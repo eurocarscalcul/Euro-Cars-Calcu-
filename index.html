@@ -27,6 +27,7 @@
       padding: 8px 11px; border-radius: 9px; border: 1px solid #cbd5e1; font-size: 0.88rem; font-family: inherit;
     }
     input[readonly] { background: #f1f5f9; color: #0b132b; font-weight: 700; cursor: not-allowed; }
+    input[type="checkbox"][disabled] { cursor: not-allowed; opacity: 0.9; accent-color: var(--navy); }
     button { background: var(--accent); color: #fff; border: none; font-weight: 700; cursor: pointer; }
     button.secondary { background: #1e293b; }
     button.ghost { background: #fff; color: var(--navy); border: 1px solid var(--border); }
@@ -151,10 +152,10 @@
 
     <section class="mail-bar">
       <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
-        <strong>Notification E-mail &amp; WhatsApp (Destinataires verrouillés)</strong>
+        <strong>Notification E-mail &amp; WhatsApp (Destinataires &amp; envoi verrouillés)</strong>
         <div style="display:flex;flex-wrap:wrap;gap:14px;">
-          <label class="mail-check"><input type="checkbox" id="mailAutoSend" checked /> Auto E-mail</label>
-          <label class="mail-check"><input type="checkbox" id="waAutoSend" checked /> Auto WhatsApp</label>
+          <label class="mail-check"><input type="checkbox" id="mailAutoSend" checked disabled aria-disabled="true" /> Auto E-mail</label>
+          <label class="mail-check"><input type="checkbox" id="waAutoSend" checked disabled aria-disabled="true" /> Auto WhatsApp</label>
         </div>
       </div>
       <div class="mail-grid" style="grid-template-columns:repeat(2,minmax(220px,1fr));">
@@ -299,6 +300,8 @@
   <script>
     const LOCKED_ADMIN_EMAIL = "ecigroupe001@gmail.com";
     const LOCKED_ADMIN_WHATSAPP = "213560659291";
+    const LOCKED_AUTO_EMAIL = true;
+    const LOCKED_AUTO_WHATSAPP = true;
 
     const BRAND_ALIASES = {
       "AUD": "AUDI", "AE": "AUDI", "SK": "SKODA", "VW": "VOLKSWAGEN", "VOLK": "VOLKSWAGEN", "VOL": "VOLKSWAGEN",
@@ -490,16 +493,20 @@
       const cfg = getMailCfg();
       el("mailAdminTo").value = LOCKED_ADMIN_EMAIL;
       el("waAdminTo").value = `+${LOCKED_ADMIN_WHATSAPP}`;
-      el("mailAutoSend").checked = cfg.autoSend !== false;
-      el("waAutoSend").checked = cfg.waAutoSend !== false;
+      el("mailAutoSend").checked = LOCKED_AUTO_EMAIL;
+      el("waAutoSend").checked = LOCKED_AUTO_WHATSAPP;
+      el("mailAutoSend").disabled = true;
+      el("waAutoSend").disabled = true;
+      try {
+        localStorage.setItem(MAIL_CFG_KEY, JSON.stringify({
+          ...cfg,
+          autoSend: LOCKED_AUTO_EMAIL,
+          waAutoSend: LOCKED_AUTO_WHATSAPP,
+          adminTo: LOCKED_ADMIN_EMAIL,
+          adminWa: LOCKED_ADMIN_WHATSAPP
+        }));
+      } catch (_) {}
     }
-
-    el("mailAutoSend")?.addEventListener("change", () => {
-      localStorage.setItem(MAIL_CFG_KEY, JSON.stringify({ ...getMailCfg(), autoSend: el("mailAutoSend").checked, adminTo: LOCKED_ADMIN_EMAIL, adminWa: LOCKED_ADMIN_WHATSAPP }));
-    });
-    el("waAutoSend")?.addEventListener("change", () => {
-      localStorage.setItem(MAIL_CFG_KEY, JSON.stringify({ ...getMailCfg(), waAutoSend: el("waAutoSend").checked, adminTo: LOCKED_ADMIN_EMAIL, adminWa: LOCKED_ADMIN_WHATSAPP }));
-    });
 
     function getFx() {
       return {
@@ -819,8 +826,8 @@
       ["carClient", "carClientEmail", "carManagerNote", "carVin", "carBuy", "carSell", "carCost", "carPayPct", "carPayValue"].forEach((id) => (el(id).value = ""));
       el("carQty").value = "1"; el("carPayType").value = "percent"; syncFormPayInputs(); render();
       showMsg(`Commande enregistrée${client ? " pour " + client : ""} : ${brand} ${model}`);
-      if (el("mailAutoSend").checked) await sendOrderEmailNotification(newSale, month);
-      if (el("waAutoSend").checked) sendOrderWhatsAppNotification(newSale, month);
+      if (LOCKED_AUTO_EMAIL) await sendOrderEmailNotification(newSale, month);
+      if (LOCKED_AUTO_WHATSAPP) sendOrderWhatsAppNotification(newSale, month);
     });
 
     el("btnSendActiveEmail").addEventListener("click", async () => {
