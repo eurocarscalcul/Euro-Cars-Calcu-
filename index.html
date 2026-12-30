@@ -31,18 +31,16 @@
     button.secondary { background: #1e293b; }
     button.ghost { background: #fff; color: var(--navy); border: 1px solid var(--border); }
 
-    .fx-bar {
+    .fx-bar, .mail-bar {
       background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
-      padding: 12px 16px; display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: space-between;
+      padding: 12px 16px;
     }
+    .fx-bar { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: space-between; }
     .fx-group { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
     .fx-group label { font-size: 0.85rem; font-weight: 700; color: var(--muted); }
     .fx-input { width: 105px; }
 
-    .mail-bar {
-      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
-      padding: 12px 16px; display: grid; gap: 10px;
-    }
+    .mail-bar { display: grid; gap: 10px; }
     .mail-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 8px; align-items: center; }
     .mail-check { display: flex; align-items: center; gap: 6px; font-size: 0.84rem; font-weight: 700; color: var(--navy); }
 
@@ -50,9 +48,7 @@
     .kpi { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 15px; }
     .kpi small { color: var(--muted); font-weight: 700; display: block; margin-bottom: 4px; }
     .kpi strong { font-size: 1.2rem; display: block; }
-    .kpi-sub {
-      display: block; margin-top: 6px; font-size: 0.78rem; font-weight: 700; color: var(--muted); line-height: 1.45;
-    }
+    .kpi-sub { display: block; margin-top: 6px; font-size: 0.78rem; font-weight: 700; color: var(--muted); line-height: 1.45; }
     .kpi-tri-list { margin-top: 8px; display: grid; gap: 4px; font-size: 0.86rem; font-weight: 800; color: var(--navy); }
     .kpi-tri-list span {
       display: flex; justify-content: space-between; align-items: center; gap: 8px;
@@ -105,6 +101,10 @@
     .reg-input { width: 100%; padding: 6px 7px; font-size: 0.82rem; text-transform: uppercase; }
     .mini-sel { width: 76px; padding: 6px 4px; font-size: 0.8rem; }
     @media (max-width: 1020px) { .two-col { grid-template-columns: 1fr; } }
+    @media print {
+      header, .fx-bar, .mail-bar, .controls, .search-box, #btnAddCar, #btnSendActiveEmail, #btnSendActiveWhatsApp, #btnPrintActive { display: none !important; }
+      body { background: #fff; padding: 0; }
+    }
   </style>
 </head>
 <body>
@@ -112,7 +112,7 @@
     <header>
       <div>
         <h1>Euro Cars Export · Base de Données Mensuelle</h1>
-        <small style="color:#cbd5e1;">Tijelabine, Boumerdès — Commandes clients, e-mail verrouillé (ecigroupe001@gmail.com), acomptes et marges</small>
+        <small style="color:#cbd5e1;">Tidjelabine, Boumerdès — E-mail &amp; WhatsApp verrouillés, acomptes (% / espèce) et marges</small>
       </div>
       <div class="controls">
         <label for="monthPicker">Mois :</label>
@@ -151,14 +151,15 @@
 
     <section class="mail-bar">
       <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
-        <strong>Notification E-mail à la validation de commande (Destinataire verrouillé)</strong>
-        <label class="mail-check">
-          <input type="checkbox" id="mailAutoSend" checked />
-          Envoyer automatiquement à l'ajout
-        </label>
+        <strong>Notification E-mail &amp; WhatsApp (Destinataires verrouillés)</strong>
+        <div style="display:flex;flex-wrap:wrap;gap:14px;">
+          <label class="mail-check"><input type="checkbox" id="mailAutoSend" checked /> Auto E-mail</label>
+          <label class="mail-check"><input type="checkbox" id="waAutoSend" checked /> Auto WhatsApp</label>
+        </div>
       </div>
       <div class="mail-grid">
-        <input id="mailAdminTo" type="email" value="ecigroupe001@gmail.com" readonly aria-readonly="true" title="Adresse verrouillée" />
+        <input id="mailAdminTo" type="email" value="ecigroupe001@gmail.com" readonly aria-readonly="true" title="E-mail verrouillé" />
+        <input id="waAdminTo" type="text" value="+213560659291" readonly aria-readonly="true" title="WhatsApp verrouillé" />
         <select id="mailProvider">
           <option value="emailjs">EmailJS (envoi silencieux)</option>
           <option value="webhook">Webhook / Edge Function (JSON POST)</option>
@@ -167,7 +168,7 @@
         <input id="mailEndpoint" placeholder="URL Webhook ou EmailJS Public Key" />
         <input id="mailServiceId" placeholder="EmailJS Service ID (si EmailJS)" />
         <input id="mailTemplateId" placeholder="EmailJS Template ID (si EmailJS)" />
-        <button class="secondary" id="btnSaveMailCfg" type="button">Enregistrer config mail</button>
+        <button class="secondary" id="btnSaveMailCfg" type="button">Enregistrer config</button>
       </div>
     </section>
 
@@ -186,7 +187,7 @@
         <div class="card-head">
           <h2>Ventes &amp; commandes clients du mois</h2>
           <div class="search-box">
-            <input id="carSearch" placeholder="Client, e-mail, AUD, AE, SK, SWM, GAC..." style="min-width:220px;" />
+            <input id="carSearch" placeholder="Client, e-mail, AUD, SWM, GAC, ZEEKR..." style="min-width:220px;" />
             <button class="secondary" id="btnSearchCar" type="button">Rechercher</button>
             <button class="ghost" id="btnClearSearch" type="button">Réinitialiser</button>
             <button class="secondary" id="btnToggleCarsTable" type="button" aria-expanded="false">Afficher le tableau</button>
@@ -236,7 +237,9 @@
         <div id="dbNotice" style="display:none;padding:10px 14px;border-radius:10px;margin-bottom:10px;font-weight:700;font-size:0.88rem;"></div>
         <div style="display:flex;flex-wrap:wrap;gap:8px;">
           <button id="btnAddCar" type="button">Ajouter un véhicule (nouvelle commande)</button>
-          <button class="ghost" id="btnSendActiveEmail" type="button">Envoyer e-mail commande active</button>
+          <button class="ghost" id="btnSendActiveEmail" type="button">Envoyer e-mail active</button>
+          <button class="ghost" id="btnSendActiveWhatsApp" type="button">Envoyer WhatsApp active</button>
+          <button class="ghost" id="btnPrintActive" type="button">Imprimer bon</button>
         </div>
 
         <div class="sale-strip" id="activeSaleStrip" style="display:none;">
@@ -304,6 +307,7 @@
 
   <script>
     const LOCKED_ADMIN_EMAIL = "ecigroupe001@gmail.com";
+    const LOCKED_ADMIN_WHATSAPP = "213560659291";
 
     const BRAND_ALIASES = {
       "AUD": "AUDI", "AE": "AUDI", "SK": "SKODA", "VW": "VOLKSWAGEN", "VOLK": "VOLKSWAGEN", "VOL": "VOLKSWAGEN",
@@ -313,465 +317,156 @@
       "DAC": "DACIA", "CIT": "CITROEN", "FIA": "FIAT", "OPE": "OPEL", "SEA": "SEAT",
       "NIS": "NISSAN", "SUZ": "SUZUKI", "MIT": "MITSUBISHI", "BYD": "BYD", "FAW": "FAW",
       "BAI": "BAIC", "JAC": "JAC", "GEE": "GEELY", "KAI": "KAIYI", "CHA": "CHANGAN",
-      "MG": "MG", "DFS": "DFSK", "GAC": "GAC", "SWM": "SWM", "LIV": "LIVAN", "ROE": "ROEWE"
+      "MG": "MG", "DFS": "DFSK", "GAC": "GAC", "SWM": "SWM", "LIV": "LIVAN", "ROE": "ROEWE",
+      "HAV": "HAVAL", "OMO": "OMODA", "JAE": "JAECOO", "ZEE": "ZEEKR", "EXE": "EXEED"
     };
 
     const LEGACY_CATALOG = {
       "AUDI": {
         "A6 2.0 ESS (2000cc, Europe)": { "currency": "EUR", "neuf": 55600 },
         "Q8 3.0 ESS (3000cc, Europe)": { "currency": "EUR", "neuf": 75500 },
-        "Q8 3.0 DSL (3000cc, Europe)": { "currency": "EUR", "neuf": 78800 },
-        "Q8 3.0 HYB (3000cc, Europe)": { "currency": "EUR", "neuf": 87100 },
-        "S3 2.0 ESS (2000cc, Europe)": { "currency": "EUR", "neuf": 48900 },
-        "Q2 1.5 ESS (1500cc, Europe)": { "currency": "EUR", "neuf": 27700 },
-        "A5 2.0 ESS (2000cc, Europe)": { "currency": "EUR", "neuf": 41800 },
-        "RS6 4.0 ESS (4000cc, Europe)": { "currency": "EUR", "neuf": 122000 },
-        "A1 1.0 ESS (1000cc, Europe)": { "currency": "EUR", "neuf": 22400 },
-        "SQ8 4.0 ESS (4000cc, Europe)": { "currency": "EUR", "neuf": 112000 },
-        "A4 2.0 DSL (2000cc, Europe)": { "currency": "EUR", "neuf": 38200 },
-        "A7 2.0 DSL (2000cc, Europe)": { "currency": "EUR", "neuf": 62200 },
         "Q3 1.5 ESS (1500cc, Europe)": { "currency": "EUR", "neuf": 33900 },
-        "Q3 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 22700 },
-        "Q3 2.5 ESS (2500cc, Europe)": { "currency": "EUR", "neuf": 61300 },
-        "Q3 2.0 DSL (2000cc, Europe)": { "currency": "EUR", "neuf": 37000 },
-        "Q3 SPORTBACK 1.5 ESS (1500cc, Europe)": { "currency": "EUR", "neuf": 35900 },
-        "Q3 SPORTBACK 2.0 DSL (2000cc, Europe)": { "currency": "EUR", "neuf": 37700 },
-        "A3 1.4 ESS (1400cc, Europe)": { "currency": "EUR", "neuf": 27400 },
-        "A3 1.4 ESS (1400cc, China)": { "currency": "USD", "neuf": 18500 },
-        "A3 1.5 ESS (1500cc, Europe)": { "currency": "EUR", "neuf": 28700 },
-        "A3 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 19200 },
-        "A3 2.0 ESS (2000cc, Europe)": { "currency": "EUR", "neuf": 35700 },
-        "A3 2.0 DSL (2000cc, Europe)": { "currency": "EUR", "neuf": 33700 },
-        "A3 1.5 HYB (1500cc, Europe)": { "currency": "EUR", "neuf": 29800 },
-        "A3 SPORTBACK 1.5 ESS (1500cc, Europe)": { "currency": "EUR", "neuf": 29000 },
-        "A3 SPORTBACK 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 18500 },
-        "A3 SPORTBACK 2.0 DSL (2000cc, Europe)": { "currency": "EUR", "neuf": 33700 },
-        "RS3 2.5 ESS (2500cc, Europe)": { "currency": "EUR", "neuf": 52100 },
-        "RS3 Sportback 2.5 ESS (2500cc, Europe)": { "currency": "EUR", "neuf": 62200 },
         "Q5 2.0 ESS (2000cc, Europe)": { "currency": "EUR", "neuf": 49800 },
-        "Q5 2.0 ESS (2000cc, China)": { "currency": "USD", "neuf": 37800 },
-        "Q5 2.0 DSL (2000cc, Europe)": { "currency": "EUR", "neuf": 45600 },
-        "Q5 2.0 HYB (2000cc, Europe)": { "currency": "EUR", "neuf": 53900 },
-        "A6 2.0 DSL (2000cc, Europe)": { "currency": "EUR", "neuf": 49800 },
-        "A6 2.0 HYB (2000cc, Europe)": { "currency": "EUR", "neuf": 59700 }
+        "RS6 4.0 ESS (4000cc, Europe)": { "currency": "EUR", "neuf": 122000 }
       },
       "BMW": {
-        "X2 1.5 HYB (1500cc, Europe)": { "currency": "EUR", "neuf": 41500 },
-        "X2 2.0 ESS (2000cc, Europe)": { "currency": "EUR", "neuf": 53000 },
-        "X2 2.0 ESS (2000cc, China)": { "currency": "USD", "neuf": 43000 },
-        "X2 2.0 DSL (2000cc, Europe)": { "currency": "EUR", "neuf": 39200 },
-        "X3 2.0 ESS (2000cc, Europe)": { "currency": "EUR", "neuf": 45000 },
-        "X3 2.0 DSL (2000cc, Europe)": { "currency": "EUR", "neuf": 45500 },
-        "X3 2.0 HYB (2000cc, Europe)": { "currency": "EUR", "neuf": 47300 },
-        "X3 3.0 ESS (3000cc, Europe)": { "currency": "EUR", "neuf": 54600 },
         "X5 3.0 ESS (3000cc, Europe)": { "currency": "EUR", "neuf": 68000 },
-        "X5 3.0 DSL (3000cc, Europe)": { "currency": "EUR", "neuf": 58000 },
-        "X5 3.0 HYB (3000cc, Europe)": { "currency": "EUR", "neuf": 82000 },
         "SERIE 3 (320) 2.0 ESS (2000cc, Europe)": { "currency": "EUR", "neuf": 41900 },
-        "SERIE 3 (320) 2.0 DSL (2000cc, Europe)": { "currency": "EUR", "neuf": 43400 },
-        "SERIE 3 (320) 2.0 HYB (2000cc, Europe)": { "currency": "EUR", "neuf": 43400 },
         "X1 1.5 ESS (1500cc, Europe)": { "currency": "EUR", "neuf": 35300 },
-        "X1 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 31800 },
-        "X1 2.0 ESS (2000cc, Europe)": { "currency": "EUR", "neuf": 41600 },
-        "X1 2.0 ESS (2000cc, China)": { "currency": "USD", "neuf": 40500 },
-        "X1 2.0 DSL (2000cc, Europe)": { "currency": "EUR", "neuf": 38500 },
-        "X1 1.5 HYB (1500cc, Europe)": { "currency": "EUR", "neuf": 45400 },
-        "X6 3.0 DSL (3000cc, Europe)": { "currency": "EUR", "neuf": 80200 },
-        "X6 4.4 ESS (4400cc, Europe)": { "currency": "EUR", "neuf": 83000 },
-        "X6 3.0 HYB (3000cc, Europe)": { "currency": "EUR", "neuf": 77200 },
-        "X4 2.0 ESS (2000cc, Europe)": { "currency": "EUR", "neuf": 52300 },
-        "X4 2.0 DSL (2000cc, Europe)": { "currency": "EUR", "neuf": 51300 },
-        "X4 2.0 HYB (2000cc, Europe)": { "currency": "EUR", "neuf": 69700 },
-        "SERIE 1 (118) 1.5 ESS (1500cc, Europe)": { "currency": "EUR", "neuf": 28200 },
-        "SERIE 1 (118) 2.0 DSL (2000cc, Europe)": { "currency": "EUR", "neuf": 30300 },
-        "SERIE 1 (120) 1.5 ESS (1500cc, Europe)": { "currency": "EUR", "neuf": 31800 },
-        "SERIE 1 (120) 2.0 DSL (2000cc, Europe)": { "currency": "EUR", "neuf": 37500 },
-        "SERIE 7 (740) 3.0 DSL (3000cc, Europe)": { "currency": "EUR", "neuf": 63100 },
-        "SERIE 4 (420) 2.0 DSL (2000cc, Europe)": { "currency": "EUR", "neuf": 45000 },
-        "X7 3.0 DSL (3000cc, Europe)": { "currency": "EUR", "neuf": 88800 },
-        "X7 4.4 ESS (4400cc, Europe)": { "currency": "EUR", "neuf": 115300 },
-        "M3 3.0 ESS (3000cc, Europe)": { "currency": "EUR", "neuf": 90900 },
-        "SERIE 5 (520) 2.0 ESS (2000cc, Europe)": { "currency": "EUR", "neuf": 52000 },
-        "SERIE 5 (520) 2.0 DSL (2000cc, Europe)": { "currency": "EUR", "neuf": 54000 },
-        "SERIE 5 (520) 2.0 HYB (2000cc, Europe)": { "currency": "EUR", "neuf": 55600 },
-        "SERIE 5 (540) 3.0 DSL (3000cc, Europe)": { "currency": "EUR", "neuf": 63100 },
-        "SERIE 5 (530) 2.0 DSL (2000cc, Europe)": { "currency": "EUR", "neuf": 61000 },
-        "SERIE Z4 2.0 ESS (2000cc, Europe)": { "currency": "EUR", "neuf": 45600 },
-        "SERIE Z4 3.0 ESS (3000cc, Europe)": { "currency": "EUR", "neuf": 58300 }
+        "X6 3.0 DSL (3000cc, Europe)": { "currency": "EUR", "neuf": 80200 }
       },
       "MERCEDES": {
         "GLC 300 2.0 ESS (2000cc, Europe)": { "currency": "EUR", "neuf": 58100 },
-        "GLC 300 2.0 DSL (2000cc, Europe)": { "currency": "EUR", "neuf": 59800 },
-        "GLC 300 2.0 HYB (2000cc, Europe)": { "currency": "EUR", "neuf": 66400 },
-        "GLC 220 2.0 DSL (2000cc, Europe)": { "currency": "EUR", "neuf": 52700 },
-        "GLE 300 2.0 ESS (2000cc, Europe)": { "currency": "EUR", "neuf": 71300 },
-        "GLE 300 3.0 ESS (3000cc, Europe)": { "currency": "EUR", "neuf": 86300 },
         "GLE 300 2.0 DSL (2000cc, Europe)": { "currency": "EUR", "neuf": 71300 },
-        "GLE 300 2.0 HYB (2000cc, Europe)": { "currency": "EUR", "neuf": 74600 },
-        "E220 2.0 DSL (2000cc, Europe)": { "currency": "EUR", "neuf": 56300 },
-        "C220 2.0 DSL (2000cc, Europe)": { "currency": "EUR", "neuf": 48200 },
-        "A220 2.0 DSL (2000cc, Europe)": { "currency": "EUR", "neuf": 34000 },
-        "A200 1.4 ESS (1400cc, China)": { "currency": "USD", "neuf": 27000 },
-        "A200 2.0 DSL (2000cc, Europe)": { "currency": "EUR", "neuf": 33100 },
-        "CLASSE V 220 2.0 DSL (2000cc, Europe)": { "currency": "EUR", "neuf": 49800 },
-        "CLASSE V 250 2.0 DSL (2000cc, Europe)": { "currency": "EUR", "neuf": 51000 },
-        "CLASSE V 300 2.0 DSL (2000cc, Europe)": { "currency": "EUR", "neuf": 52300 },
-        "CLASSE V 300 2.0 ESS (2000cc, Europe)": { "currency": "EUR", "neuf": 61000 }
+        "CLASSE V 220 2.0 DSL (2000cc, Europe)": { "currency": "EUR", "neuf": 49800 }
       },
       "SKODA": {
-        "KAMIQ 1.6 DSL (1600cc, Europe)": { "currency": "EUR", "neuf": 25400 },
-        "KAMIQ 1.0 ESS (1000cc, Europe)": { "currency": "EUR", "neuf": 20500 },
-        "KAMIQ 1.0 ESS (1000cc, China)": { "currency": "USD", "neuf": 12500 },
-        "KAMIQ 1.4 ESS (1400cc, Europe)": { "currency": "EUR", "neuf": 24900 },
-        "KAMIQ 1.4 ESS (1400cc, China)": { "currency": "USD", "neuf": 12500 },
-        "OCTAVIA 1.0 ESS (1000cc, Europe)": { "currency": "EUR", "neuf": 24000 },
-        "OCTAVIA 1.4 ESS (1400cc, Europe)": { "currency": "EUR", "neuf": 24000 },
-        "OCTAVIA 1.4 ESS (1400cc, China)": { "currency": "USD", "neuf": 14000 },
         "OCTAVIA 1.5 ESS (1500cc, Europe)": { "currency": "EUR", "neuf": 26400 },
-        "OCTAVIA 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 18500 },
-        "OCTAVIA 2.0 ESS (2000cc, Europe)": { "currency": "EUR", "neuf": 38500 },
-        "OCTAVIA 2.0 DSL (2000cc, Europe)": { "currency": "EUR", "neuf": 27300 },
-        "OCTAVIA 1.5 HYB (1500cc, Europe)": { "currency": "EUR", "neuf": 27300 },
         "KODIAQ 1.5 ESS (1500cc, Europe)": { "currency": "EUR", "neuf": 31400 },
-        "KODIAQ 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 13800 },
-        "KODIAQ 2.0 DSL (2000cc, Europe)": { "currency": "EUR", "neuf": 37000 },
-        "KODIAQ 1.5 HYB (1500cc, Europe)": { "currency": "EUR", "neuf": 37300 },
-        "KAROQ 1.4 ESS (1400cc, Europe)": { "currency": "EUR", "neuf": 20700 },
-        "KAROQ 1.4 ESS (1400cc, China)": { "currency": "USD", "neuf": 14000 },
-        "KAROQ 1.5 ESS (1500cc, Europe)": { "currency": "EUR", "neuf": 29200 },
-        "KAROQ 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 15800 },
-        "KAROQ 2.0 DSL (2000cc, Europe)": { "currency": "EUR", "neuf": 37000 },
-        "SUPERB 1.4 ESS (1400cc, Europe)": { "currency": "EUR", "neuf": 26500 },
-        "SUPERB 1.4 ESS (1400cc, China)": { "currency": "USD", "neuf": 15200 },
-        "SUPERB 2.0 DSL (2000cc, Europe)": { "currency": "EUR", "neuf": 39200 },
-        "FABIA 1.0 ESS (1000cc, Europe)": { "currency": "EUR", "neuf": 14100 },
-        "FABIA 1.5 ESS (1500cc, Europe)": { "currency": "EUR", "neuf": 19900 },
-        "SKALA 1.0 ESS (1000cc, Europe)": { "currency": "EUR", "neuf": 20800 },
-        "SKALA 1.5 ESS (1500cc, Europe)": { "currency": "EUR", "neuf": 24200 }
+        "KAROQ 1.5 ESS (1500cc, Europe)": { "currency": "EUR", "neuf": 29200 }
+      },
+      "VOLKSWAGEN": {
+        "T-Roc 1.5 ESS (1500cc, Europe)": { "currency": "EUR", "neuf": 28800 },
+        "Tiguan 2.0 DSL (2000cc, Europe)": { "currency": "EUR", "neuf": 39900 },
+        "Tiguan R-Line 2.0 ESS (2000cc, Europe)": { "currency": "EUR", "neuf": 48500 },
+        "Tayron 1.5 ESS (1500cc, Europe)": { "currency": "EUR", "neuf": 33200 },
+        "Touran 2.0 DSL (2000cc, Europe)": { "currency": "EUR", "neuf": 37000 },
+        "Jetta VS7 1.4 ESS (1400cc, China)": { "currency": "USD", "neuf": 16800 },
+        "Lavida 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 8700 },
+        "Taos 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 19000 },
+        "Tharu 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 12500 },
+        "Viloran 2.0 ESS (2000cc, China)": { "currency": "USD", "neuf": 32000 }
+      },
+      "PEUGEOT": {
+        "3008 1.5 DSL (1500cc, Europe)": { "currency": "EUR", "neuf": 33400 },
+        "308 SW 1.5 DSL (1500cc, Europe)": { "currency": "EUR", "neuf": 29600 },
+        "Rifter 1.5 DSL (1500cc, Europe)": { "currency": "EUR", "neuf": 22900 },
+        "e-2008 ELC (Europe)": { "currency": "EUR", "neuf": 34500 },
+        "Boxer 2.2 DSL (2200cc, Europe)": { "currency": "EUR", "neuf": 36200 }
       },
       "RENAULT": {
-        "SYMBIOZ 1.6 HYB (1600cc, Europe)": { "currency": "EUR", "neuf": 27400 },
-        "SYMBIOZ 1.6 ESS (1600cc, Europe)": { "currency": "EUR", "neuf": 26500 },
-        "LOGAN 1.5 DSL (1500cc, Europe)": { "currency": "EUR", "neuf": 12400 },
-        "ARKANA 1.3 ESS (1300cc, Europe)": { "currency": "EUR", "neuf": 25700 },
-        "ARKANA 1.6 HYB (1600cc, Europe)": { "currency": "EUR", "neuf": 27400 },
-        "CLIO 1.0 ESS (1000cc, Europe)": { "currency": "EUR", "neuf": 15300 },
-        "CLIO 1.2 ESS (1200cc, Europe)": { "currency": "EUR", "neuf": 14000 },
-        "CLIO 1.5 DSL (1500cc, Europe)": { "currency": "EUR", "neuf": 18200 },
-        "KANGOO 1.3 ESS (1300cc, Europe)": { "currency": "EUR", "neuf": 24400 },
-        "KANGOO 1.5 DSL (1500cc, Europe)": { "currency": "EUR", "neuf": 24000 },
-        "KANGOO stepway 1.5 DSL (1500cc, Europe)": { "currency": "EUR", "neuf": 14000 },
-        "CAPTUR 1.0 ESS (1000cc, Europe)": { "currency": "EUR", "neuf": 21200 },
-        "CAPTUR 1.3 ESS (1300cc, Europe)": { "currency": "EUR", "neuf": 23600 },
-        "TALIANT 1.0 ESS (1000cc, Europe)": { "currency": "EUR", "neuf": 14000 },
         "DUSTER 1.5 DSL (1500cc, Europe)": { "currency": "EUR", "neuf": 17800 },
-        "DUSTER 1.6 ESS (1600cc, Europe)": { "currency": "EUR", "neuf": 13600 },
-        "MEGANE 1.3 ESS (1300cc, Europe)": { "currency": "EUR", "neuf": 25900 },
-        "MEGANE 1.5 DSL (1500cc, Europe)": { "currency": "EUR", "neuf": 27600 },
-        "KARDIAN 1.3 ESS (1300cc, Europe)": { "currency": "EUR", "neuf": 15700 }
+        "Boréal 1.3 ESS (1300cc, Europe)": { "currency": "EUR", "neuf": 24800 },
+        "Master 2.3 DSL (2300cc, Europe)": { "currency": "EUR", "neuf": 34900 },
+        "Trafic 2.0 DSL (2000cc, Europe)": { "currency": "EUR", "neuf": 32200 }
       },
       "DACIA": {
         "DUSTER 1.0 ESS (1000cc, Europe)": { "currency": "EUR", "neuf": 16200 },
-        "DUSTER 1.2 ESS (1200cc, Europe)": { "currency": "EUR", "neuf": 19000 },
-        "DUSTER 1.3 ESS (1300cc, Europe)": { "currency": "EUR", "neuf": 17300 },
-        "DUSTER 1.5 DSL (1500cc, Europe)": { "currency": "EUR", "neuf": 17800 },
-        "DUSTER 1.6 HYB (1600cc, Europe)": { "currency": "EUR", "neuf": 22000 },
-        "DUSTER 1.0 GAZ (1000cc, Europe)": { "currency": "EUR", "neuf": 17300 },
-        "LOGAN 1.0 ESS (1000cc, Europe)": { "currency": "EUR", "neuf": 11500 },
-        "LOGAN 1.5 DSL (1500cc, Europe)": { "currency": "EUR", "neuf": 12100 },
-        "SANDERO 1.0 ESS (1000cc, Europe)": { "currency": "EUR", "neuf": 10000 },
-        "SANDERO 1.0 GAZ (1000cc, Europe)": { "currency": "EUR", "neuf": 11700 },
-        "SANDERO STEPWAY 1.0 ESS (1000cc, Europe)": { "currency": "EUR", "neuf": 12500 },
-        "SANDERO STEPWAY 1.0 GAZ (1000cc, Europe)": { "currency": "EUR", "neuf": 13100 },
-        "JOGGER 1.0 ESS (1000cc, Europe)": { "currency": "EUR", "neuf": 15100 },
-        "JOGGER 1.0 GAZ (1000cc, Europe)": { "currency": "EUR", "neuf": 14300 },
-        "JOGGER 1.6 HYB (1600cc, Europe)": { "currency": "EUR", "neuf": 20600 }
-      },
-      "CITROEN": {
-        "BERLINGO 1.5 DSL (1500cc, Europe)": { "currency": "EUR", "neuf": 22000 },
-        "BERLINGO ELC (Europe)": { "currency": "EUR", "neuf": 30500 },
-        "JUMPY 2.0 DSL (2000cc, Europe)": { "currency": "EUR", "neuf": 32400 },
-        "JUMPY ELC (Europe)": { "currency": "EUR", "neuf": 40500 },
-        "C-ELYSEE 1.6 DSL (1600cc, Europe)": { "currency": "EUR", "neuf": 14000 },
-        "C3 1.2 ESS (1200cc, Europe)": { "currency": "EUR", "neuf": 13700 },
-        "C3 1.5 DSL (1500cc, Europe)": { "currency": "EUR", "neuf": 16200 },
-        "DS7 1.5 ESS (1500cc, Europe)": { "currency": "EUR", "neuf": 43900 },
-        "DS7 1.6 DSL (1600cc, Europe)": { "currency": "EUR", "neuf": 36500 },
-        "DS4 1.2 ESS (1200cc, Europe)": { "currency": "EUR", "neuf": 27400 },
-        "DS4 1.5 ESS (1500cc, Europe)": { "currency": "EUR", "neuf": 28500 },
-        "DS4 1.6 ESS (1600cc, Europe)": { "currency": "EUR", "neuf": 34400 },
-        "DS4 1.5 DSL (1500cc, Europe)": { "currency": "EUR", "neuf": 32200 },
-        "C5 1.2 ESS (1200cc, Europe)": { "currency": "EUR", "neuf": 27300 },
-        "C5 1.5 DSL (1500cc, Europe)": { "currency": "EUR", "neuf": 31800 },
-        "C5 1.6 HYB (1600cc, Europe)": { "currency": "EUR", "neuf": 36300 },
-        "C4 1.2 ESS (1200cc, Europe)": { "currency": "EUR", "neuf": 22600 },
-        "C4 1.5 DSL (1500cc, Europe)": { "currency": "EUR", "neuf": 27800 },
-        "C4 ELC (Europe)": { "currency": "EUR", "neuf": 28000 },
-        "Jumpy 2.0 DSL (2000cc, Europe)": { "currency": "EUR", "neuf": 32400 },
-        "Jumpy ELC (Europe)": { "currency": "EUR", "neuf": 39600 },
-        "DS3 1.2 ESS (1200cc, Europe)": { "currency": "EUR", "neuf": 24900 },
-        "DS3 1.5 DSL (1500cc, Europe)": { "currency": "EUR", "neuf": 28700 },
-        "DS3 ELC (Europe)": { "currency": "EUR", "neuf": 34500 }
+        "Duster Journey 1.2 HYB (1200cc, Europe)": { "currency": "EUR", "neuf": 23400 },
+        "Duster Extreme 1.2 HYB (1200cc, Europe)": { "currency": "EUR", "neuf": 24900 }
       },
       "FIAT": {
-        "TIPO 1.4 ESS (1400cc, Europe)": { "currency": "EUR", "neuf": 16100 },
-        "TIPO 1.5 ESS (1500cc, Europe)": { "currency": "EUR", "neuf": 13600 },
         "TIPO 1.6 DSL (1600cc, Europe)": { "currency": "EUR", "neuf": 14000 },
-        "500X 1.0 ESS (1000cc, Europe)": { "currency": "EUR", "neuf": 15700 },
-        "500X 1.4 ESS (1400cc, Europe)": { "currency": "EUR", "neuf": 16600 },
-        "500X 1.6 ESS (1600cc, Europe)": { "currency": "EUR", "neuf": 15100 },
-        "500X 1.3 DSL (1300cc, Europe)": { "currency": "EUR", "neuf": 18300 },
-        "500X 1.6 DSL (1600cc, Europe)": { "currency": "EUR", "neuf": 23500 },
-        "TITANO 1.9 DSL (1900cc, Europe)": { "currency": "EUR", "neuf": 22500 },
-        "500 1.0 ESS (1000cc, Europe)": { "currency": "EUR", "neuf": 15500 },
-        "500 ELC (Europe)": { "currency": "EUR", "neuf": 28900 },
-        "DOBLO 1.6 DSL (1600cc, Europe)": { "currency": "EUR", "neuf": 18900 },
-        "SCUDO 2.0 DSL (2000cc, Europe)": { "currency": "EUR", "neuf": 32700 }
-      },
-      "VOLKSWAGEN": {
-        "T-Roc 1.0 ESS (1000cc, Europe)": { "currency": "EUR", "neuf": 22800 },
-        "T-Roc 1.4 ESS (1400cc, Europe)": { "currency": "EUR", "neuf": 26500 },
-        "T-Roc 1.4 ESS (1400cc, China)": { "currency": "USD", "neuf": 15000 },
-        "T-Roc 1.5 ESS (1500cc, Europe)": { "currency": "EUR", "neuf": 28800 },
-        "T-Roc 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 17500 },
-        "T-Roc 2.0 ESS (2000cc, Europe)": { "currency": "EUR", "neuf": 32000 },
-        "T-Roc 2.0 ESS (2000cc, China)": { "currency": "USD", "neuf": 20000 },
-        "T-Roc 1.5 DSL (1500cc, Europe)": { "currency": "EUR", "neuf": 26500 },
-        "T-Roc 1.5 DSL (1500cc, China)": { "currency": "USD", "neuf": 18800 },
-        "T-Roc 1.5 HYB (1500cc, Europe)": { "currency": "EUR", "neuf": 28200 },
-        "Golf 1.4 ESS (1400cc, Europe)": { "currency": "EUR", "neuf": 23200 },
-        "Golf 1.4 ESS (1400cc, China)": { "currency": "USD", "neuf": 17200 },
-        "Golf 1.5 ESS (1500cc, Europe)": { "currency": "EUR", "neuf": 24900 },
-        "Golf 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 18000 },
-        "Golf 2.0 ESS (2000cc, Europe)": { "currency": "EUR", "neuf": 39800 },
-        "Golf 2.0 ESS (2000cc, China)": { "currency": "USD", "neuf": 30000 },
-        "Golf 1.5 DSL (1500cc, Europe)": { "currency": "EUR", "neuf": 30700 },
-        "Golf 2.0 DSL (2000cc, Europe)": { "currency": "EUR", "neuf": 29800 },
-        "Golf 1.5 HYB (1500cc, Europe)": { "currency": "EUR", "neuf": 38100 },
-        "Tiguan 1.4 ESS (1400cc, Europe)": { "currency": "EUR", "neuf": 31500 },
-        "Tiguan 1.4 ESS (1400cc, China)": { "currency": "USD", "neuf": 23000 },
-        "Tiguan 1.5 ESS (1500cc, Europe)": { "currency": "EUR", "neuf": 32700 },
-        "Tiguan 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 18300 },
-        "Tiguan 1.6 ESS (1600cc, China)": { "currency": "USD", "neuf": 18100 },
-        "Tiguan 2.0 ESS (2000cc, Europe)": { "currency": "EUR", "neuf": 46400 },
-        "Tiguan 2.0 ESS (2000cc, China)": { "currency": "USD", "neuf": 26000 },
-        "Tiguan 2.0 DSL (2000cc, Europe)": { "currency": "EUR", "neuf": 39900 },
-        "Tiguan 2.0 DSL (2000cc, China)": { "currency": "USD", "neuf": 29300 },
-        "T-Cross 1.0 ESS (1000cc, Europe)": { "currency": "EUR", "neuf": 21300 },
-        "T-Cross 1.5 ESS (1500cc, Europe)": { "currency": "EUR", "neuf": 28100 },
-        "T-Cross 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 13900 },
-        "Passast 1.4 ESS (1400cc, Europe)": { "currency": "EUR", "neuf": 27500 },
-        "Passast 1.4 ESS (1400cc, China)": { "currency": "USD", "neuf": 17600 },
-        "Passast 1.5 ESS (1500cc, Europe)": { "currency": "EUR", "neuf": 35600 },
-        "Passast 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 20200 },
-        "Passast 2.0 ESS (2000cc, Europe)": { "currency": "EUR", "neuf": 38100 },
-        "Passast 2.0 ESS (2000cc, China)": { "currency": "USD", "neuf": 26900 },
-        "Jetta 1.4 ESS (1400cc, Europe)": { "currency": "EUR", "neuf": 17000 },
-        "Jetta 1.4 ESS (1400cc, China)": { "currency": "USD", "neuf": 8800 },
-        "Jetta 1.5 ESS (1500cc, Europe)": { "currency": "EUR", "neuf": 18200 },
-        "Jetta 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 9500 },
-        "Polo 1.0 ESS (1000cc, Europe)": { "currency": "EUR", "neuf": 17400 },
-        "Polo 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 12700 },
-        "Amarok 3.0 DSL (3000cc, Europe)": { "currency": "EUR", "neuf": 44800 },
-        "Caddy 2.0 DSL (2000cc, Europe)": { "currency": "EUR", "neuf": 29800 },
-        "Teramont 2.0 ESS (2000cc, China)": { "currency": "USD", "neuf": 34200 }
+        "500e ELC (Europe)": { "currency": "EUR", "neuf": 28900 },
+        "Ducato 2.2 DSL (2200cc, Europe)": { "currency": "EUR", "neuf": 33800 },
+        "Panda 1.0 HYB (1000cc, Europe)": { "currency": "EUR", "neuf": 13900 }
       },
       "OPEL": {
-        "Astra 1.2 ESS (1200cc, Europe)": { "currency": "EUR", "neuf": 23300 },
-        "Astra 1.4 ESS (1400cc, Europe)": { "currency": "EUR", "neuf": 21300 },
-        "Astra 1.6 ESS (1600cc, Europe)": { "currency": "EUR", "neuf": 33700 },
         "Astra 1.5 DSL (1500cc, Europe)": { "currency": "EUR", "neuf": 27400 },
-        "Grandland 1.2 ESS (1200cc, Europe)": { "currency": "EUR", "neuf": 29800 },
-        "Grandland 1.6 DSL (1600cc, Europe)": { "currency": "EUR", "neuf": 33200 },
-        "Grandland 1.6 HYB (1600cc, Europe)": { "currency": "EUR", "neuf": 34800 },
-        "Mokka 1.2 ESS (1200cc, Europe)": { "currency": "EUR", "neuf": 21200 },
-        "Mokka 1.5 DSL (1500cc, Europe)": { "currency": "EUR", "neuf": 24200 },
-        "Crossland 1.2 ESS (1200cc, Europe)": { "currency": "EUR", "neuf": 21800 },
-        "Crossland 1.5 DSL (1500cc, Europe)": { "currency": "EUR", "neuf": 23800 },
-        "Corsa 1.2 ESS (1200cc, Europe)": { "currency": "EUR", "neuf": 15900 },
-        "Corsa ELC (Europe)": { "currency": "EUR", "neuf": 29800 }
+        "Combo 1.5 DSL (1500cc, Europe)": { "currency": "EUR", "neuf": 23500 },
+        "Zafira ELC (Europe)": { "currency": "EUR", "neuf": 41200 }
       },
-      "SEAT": {
-        "Ibiza 1.0 ESS (1000cc, Europe)": { "currency": "EUR", "neuf": 17900 },
-        "Ibiza 1.5 ESS (1500cc, Europe)": { "currency": "EUR", "neuf": 25300 },
-        "Cupra Formentor 1.4 HYB (1400cc, Europe)": { "currency": "EUR", "neuf": 40500 },
-        "Cupra Formentor 1.5 ESS (1500cc, Europe)": { "currency": "EUR", "neuf": 32300 },
-        "Cupra Formentor 2.0 ESS (2000cc, Europe)": { "currency": "EUR", "neuf": 40000 },
-        "Cupra Formentor 2.0 DSL (2000cc, Europe)": { "currency": "EUR", "neuf": 35600 },
-        "Ateca 1.5 ESS (1500cc, Europe)": { "currency": "EUR", "neuf": 30300 },
-        "Leon 1.5 ESS (1500cc, Europe)": { "currency": "EUR", "neuf": 23200 },
-        "Leon 2.0 DSL (2000cc, Europe)": { "currency": "EUR", "neuf": 26700 },
-        "Arona 1.0 ESS (1000cc, Europe)": { "currency": "EUR", "neuf": 19500 },
-        "Tarraco 2.0 DSL (2000cc, Europe)": { "currency": "EUR", "neuf": 39100 }
-      },
-      "PEUGEOT": {
-        "208 1.2 HYB (1200cc, Europe)": { "currency": "EUR", "neuf": 19200 },
-        "208 ELC (Europe)": { "currency": "EUR", "neuf": 29200 },
-        "208 1.2 ESS (1200cc, Europe)": { "currency": "EUR", "neuf": 15900 },
-        "2008 1.2 ESS (1200cc, Europe)": { "currency": "EUR", "neuf": 21900 },
-        "2008 1.2 ESS (1200cc, China)": { "currency": "USD", "neuf": 13800 },
-        "2008 1.5 DSL (1500cc, Europe)": { "currency": "EUR", "neuf": 26000 },
-        "308 1.2 ESS (1200cc, Europe)": { "currency": "EUR", "neuf": 24400 },
-        "308 1.5 DSL (1500cc, Europe)": { "currency": "EUR", "neuf": 28100 },
-        "408 1.2 ESS (1200cc, Europe)": { "currency": "EUR", "neuf": 31000 },
-        "508 1.5 DSL (1500cc, Europe)": { "currency": "EUR", "neuf": 29300 },
-        "3008 1.5 DSL (1500cc, Europe)": { "currency": "EUR", "neuf": 33400 },
-        "3008 1.2 HYB (1200cc, Europe)": { "currency": "EUR", "neuf": 28000 },
-        "5008 1.5 DSL (1500cc, Europe)": { "currency": "EUR", "neuf": 35700 },
-        "Rifter 1.5 DSL (1500cc, Europe)": { "currency": "EUR", "neuf": 22900 },
-        "Expert 2.0 DSL (2000cc, Europe)": { "currency": "EUR", "neuf": 34000 },
-        "Traveler 2.0 DSL (2000cc, Europe)": { "currency": "EUR", "neuf": 34800 }
-      },
-      "LAND ROVER": {
-        "Defender 90 P400 ESS (3000cc, Europe)": { "currency": "EUR", "neuf": 67200 },
-        "Defender 110 P400 ESS (3000cc, Europe)": { "currency": "EUR", "neuf": 72000 },
-        "Defender 110 D300 DSL (3000cc, Europe)": { "currency": "EUR", "neuf": 63600 },
-        "Defender 130 P400 ESS (3000cc, Europe)": { "currency": "EUR", "neuf": 80000 },
-        "Range Rover ESS (4400cc, Europe)": { "currency": "EUR", "neuf": 154900 },
-        "Range Rover HYB (3000cc, Europe)": { "currency": "EUR", "neuf": 118600 },
-        "Range Rover Sport DSL (3000cc, Europe)": { "currency": "EUR", "neuf": 78100 },
-        "Range Rover Evoque ESS (2000cc, Europe)": { "currency": "EUR", "neuf": 54800 },
-        "Range Rover Velar DSL (2000cc, Europe)": { "currency": "EUR", "neuf": 70500 },
-        "Discovery Sport ESS (2000cc, Europe)": { "currency": "EUR", "neuf": 44600 }
-      },
-      "PORSCHE": {
-        "Macan 2.0 ESS (2000cc, Europe)": { "currency": "EUR", "neuf": 59700 },
-        "Macan T 2.0 ESS (2000cc, Europe)": { "currency": "EUR", "neuf": 63900 },
-        "Cayenne 3.0 ESS (3000cc, Europe)": { "currency": "EUR", "neuf": 69700 },
-        "Cayenne 4.0 ESS (4000cc, Europe)": { "currency": "EUR", "neuf": 77100 },
-        "718 Boxster 2.0 ESS (2000cc, Europe)": { "currency": "EUR", "neuf": 56000 },
-        "992 GTS 3.6 HUB (3600cc, Europe)": { "currency": "EUR", "neuf": 162600 },
-        "Cayenne GTS 4.0 ESS (4000cc, China)": { "currency": "USD", "neuf": 108000 }
-      },
-      "CHERY": {
-        "ARRIZO 5 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 10700 },
-        "TIGGO 1X 1.0 ESS (1000cc, China)": { "currency": "USD", "neuf": 8000 },
-        "TIGGO 3X 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 10000 },
-        "TIGGO 5X 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 13000 },
-        "TIGGO 7 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 11000 },
-        "TIGGO 8 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 15500 },
-        "TIGGO 9 2.0 ESS (2000cc, China)": { "currency": "USD", "neuf": 21300 }
-      },
-      "JETOUR": {
-        "JETOUR DASHING 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 12800 },
-        "JETOUR X70 PLUS 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 16000 },
-        "JETOUR TRAVELLER T2 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 19400 },
-        "JETOUR TRAVELLER T2 2.0 ESS (2000cc, China)": { "currency": "USD", "neuf": 20800 },
-        "JETOUR X90 PRO 1.6 ESS (1600cc, China)": { "currency": "USD", "neuf": 17800 }
-      },
+      "SEAT": { "Cupra Formentor 1.5 ESS (1500cc, Europe)": { "currency": "EUR", "neuf": 32300 } },
+      "LAND ROVER": { "Defender 110 P400 ESS (3000cc, Europe)": { "currency": "EUR", "neuf": 72000 } },
+      "PORSCHE": { "Macan 2.0 ESS (2000cc, Europe)": { "currency": "EUR", "neuf": 59700 } },
       "TOYOTA": {
-        "HILLUX 2.4 ESS (2400cc, China)": { "currency": "USD", "neuf": 20700 },
-        "HILLUX 2.8 DSL (2800cc, China)": { "currency": "USD", "neuf": 29300 },
-        "COROLLA 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 16200 },
-        "COROLLA 1.8 HYB (1800cc, China)": { "currency": "USD", "neuf": 18000 },
-        "FORTUNER 2.7 DSL (2700cc, China)": { "currency": "USD", "neuf": 34000 },
-        "YARIS 1.5 ESS (1500cc, Europe)": { "currency": "EUR", "neuf": 17700 },
-        "PRADO 2.4 ESS (2400cc, China)": { "currency": "USD", "neuf": 60000 },
-        "LAND CRUISER 3.5 ESS (3500cc, China)": { "currency": "USD", "neuf": 45000 },
-        "RAV 4 2.5 HYB (2500cc, China)": { "currency": "USD", "neuf": 26900 }
+        "RAV 4 2.5 HYB (2500cc, China)": { "currency": "USD", "neuf": 26900 },
+        "HILLUX 2.8 DSL (2800cc, China)": { "currency": "USD", "neuf": 29300 }
       },
       "GEELY": {
-        "COOLRAY 1.5 ESS (1500cc, Europe)": { "currency": "EUR", "neuf": 20700 },
         "COOLRAY 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 12000 },
-        "STARRAY 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 12900 },
-        "BOYUE 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 14000 },
-        "EMEGRAND 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 9800 }
+        "Monjaro 2.0 ESS (2000cc, China)": { "currency": "USD", "neuf": 24800 },
+        "Okavango 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 19200 },
+        "Geometry C ELC (China)": { "currency": "USD", "neuf": 21500 }
       },
-      "GREAT WALL": {
-        "JOLION 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 12200 },
-        "POER 2.0 DSL (2000cc, China)": { "currency": "USD", "neuf": 14200 },
-        "HAVAL H6 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 28000 },
-        "TANK 300 2.0 ESS (2000cc, China)": { "currency": "USD", "neuf": 11000 },
-        "TANK 500 3.0 ESS (3000cc, China)": { "currency": "USD", "neuf": 35000 }
-      },
-      "BYD": {
-        "SONG 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 22000 },
-        "SONG 1.5 HYB (1500cc, China)": { "currency": "USD", "neuf": 18500 },
-        "TANG DM 1.5 HYB (1500cc, China)": { "currency": "USD", "neuf": 26000 }
-      },
-      "FAW": {
-        "T77 1.5 ESS (1500cc, Europe)": { "currency": "EUR", "neuf": 18000 },
-        "T77 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 13200 },
-        "B70 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 12000 },
-        "T90 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 16800 }
-      },
-      "BAIC": {
-        "X7 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 16000 },
-        "BJ60 1.5 DSL (1500cc, China)": { "currency": "USD", "neuf": 27900 }
-      },
-      "JAC": {
-        "JS4 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 14000 },
-        "J7 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 11600 },
-        "S3 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 13200 }
-      },
-      "HYUNDAI": {
-        "TUCSON 1.6 ESS (1600cc, Europe)": { "currency": "EUR", "neuf": 24900 },
-        "TUCSON 1.6 ESS (1600cc, China)": { "currency": "USD", "neuf": 22000 },
-        "TUCSON 1.6 HYB (1600cc, Europe)": { "currency": "EUR", "neuf": 29000 },
-        "CRETA 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 13200 },
-        "ELANTRA 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 10500 },
-        "I10 1.0 ESS (1000cc, Europe)": { "currency": "EUR", "neuf": 13000 },
-        "I20 1.0 ESS (1000cc, Europe)": { "currency": "EUR", "neuf": 17300 },
-        "ACCENT 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 13100 },
-        "SANTA FE 1.6 HYB (1600cc, Europe)": { "currency": "EUR", "neuf": 36500 }
-      },
-      "KIA": {
-        "SPORTAGE 1.5 ESS (1500cc, Europe)": { "currency": "EUR", "neuf": 26000 },
-        "SPORTAGE 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 17000 },
-        "SPORTAGE 1.6 DSL (1600cc, Europe)": { "currency": "EUR", "neuf": 25700 },
-        "PICANTO 1.0 ESS (1000cc, Europe)": { "currency": "EUR", "neuf": 11000 },
-        "SONET 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 12800 },
-        "SORENTO 1.6 HYB (1600cc, China)": { "currency": "USD", "neuf": 38000 },
-        "XCEED 1.5 ESS (1500cc, Europe)": { "currency": "EUR", "neuf": 25100 }
-      },
-      "FORD": {
-        "Mondeo 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 18100 },
-        "Raptor 2.0 DSL (2000cc, Europe)": { "currency": "EUR", "neuf": 43900 },
-        "Tourneo 2.0 DSL (2000cc, Europe)": { "currency": "EUR", "neuf": 26500 },
-        "Ranger 3.0 DSL (3000cc, China)": { "currency": "USD", "neuf": 43200 }
-      },
-      "NISSAN": {
-        "Qashqai 1.3 ESS (1300cc, Europe)": { "currency": "EUR", "neuf": 26700 },
-        "Qashqai 1.3 ESS (1300cc, China)": { "currency": "USD", "neuf": 19500 },
-        "X-Trail 1.5 ESS (1500cc, Europe)": { "currency": "EUR", "neuf": 36200 },
-        "Juke 1.0 ESS (1000cc, Europe)": { "currency": "EUR", "neuf": 18800 }
-      },
+      "GREAT WALL": { "HAVAL H6 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 28000 } },
       "CHANGAN": {
-        "Uni-K 2.0 ESS (2000cc, China)": { "currency": "USD", "neuf": 22200 },
-        "CS75 Plus 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 18900 },
-        "X5 Plus 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 15200 }
+        "UNI-V 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 16800 },
+        "CS35 Plus 1.4 ESS (1400cc, China)": { "currency": "USD", "neuf": 12900 },
+        "CS55 Plus 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 15600 },
+        "CS75 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 18900 },
+        "X5 Plus 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 15200 },
+        "Alsvin 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 9400 }
       },
-      "MITSUBISHI": {
-        "L200 2.4 DSL (2400cc, China)": { "currency": "USD", "neuf": 23500 },
-        "Space Star Selec 1.2 ESS (1200cc, Europe)": { "currency": "EUR", "neuf": 13200 }
-      },
-      "SUZUKI": {
-        "Swift 1.2 ESS (1200cc, China)": { "currency": "USD", "neuf": 8800 },
-        "Celerio 1.0 ESS (1000cc, China)": { "currency": "USD", "neuf": 6600 },
-        "Jimny 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 14200 },
-        "Baleno 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 11000 },
-        "Grand Vitara 1.4 ESS (1400cc, China)": { "currency": "USD", "neuf": 15600 }
-      },
-      "MG": {
-        "MG 5 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 9500 },
-        "ZS 1.5 ESS (1500cc, Europe)": { "currency": "EUR", "neuf": 14500 },
-        "ZS 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 12800 },
-        "RX5 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 19000 },
-        "MG ONE 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 15500 },
-        "MG 7 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 15600 }
-      },
-      "DFSK": {
-        "Glory 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 7200 },
-        "Fengon 600 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 13300 }
-      },
-      "KAIYI": {
-        "X7 1.6 ESS (1600cc, China)": { "currency": "USD", "neuf": 14500 },
-        "X3 Pro 1.6 ESS (1600cc, China)": { "currency": "USD", "neuf": 9900 }
+      "CHERY": {
+        "TIGGO 7 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 11000 },
+        "Tiggo 4 Pro 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 11800 },
+        "Ommoda 5 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 16200 },
+        "Jaecoo J7 1.6 ESS (1600cc, China)": { "currency": "USD", "neuf": 19800 }
       },
       "GAC": {
         "GS3 Emzoom 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 14800 },
+        "GS4 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 16900 },
         "GS7 Hybrid 2.0 HYB (2000cc, China)": { "currency": "USD", "neuf": 26500 },
-        "Emkoo 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 18200 }
+        "GS8 2.0 ESS (2000cc, China)": { "currency": "USD", "neuf": 27400 },
+        "Emkoo 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 18200 },
+        "Empow 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 15400 }
+      },
+      "MG": {
+        "MG5 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 9500 },
+        "HS 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 17600 },
+        "GT 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 15900 },
+        "ZS EV ELC (China)": { "currency": "USD", "neuf": 23800 }
+      },
+      "BYD": {
+        "SONG 1.5 HYB (1500cc, China)": { "currency": "USD", "neuf": 18500 },
+        "Atto 3 ELC (China)": { "currency": "USD", "neuf": 24500 },
+        "Seal ELC (China)": { "currency": "USD", "neuf": 29800 },
+        "Han ELC (China)": { "currency": "USD", "neuf": 34200 }
+      },
+      "JETOUR": {
+        "JETOUR X70 PLUS 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 16000 },
+        "T1 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 19200 },
+        "X50 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 12400 },
+        "X70 Pro 1.6 ESS (1600cc, China)": { "currency": "USD", "neuf": 17100 }
+      },
+      "HYUNDAI": { "TUCSON 1.6 ESS (1600cc, Europe)": { "currency": "EUR", "neuf": 24900 } },
+      "KIA": { "SPORTAGE 1.5 ESS (1500cc, Europe)": { "currency": "EUR", "neuf": 26000 } },
+      "FORD": { "Raptor 2.0 DSL (2000cc, Europe)": { "currency": "EUR", "neuf": 43900 } },
+      "NISSAN": { "Qashqai 1.3 ESS (1300cc, Europe)": { "currency": "EUR", "neuf": 26700 } },
+      "MITSUBISHI": { "L200 2.4 DSL (2400cc, China)": { "currency": "USD", "neuf": 23500 } },
+      "SUZUKI": { "Jimny 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 14200 } },
+      "DFSK": { "Glory 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 7200 } },
+      "KAIYI": { "X7 1.6 ESS (1600cc, China)": { "currency": "USD", "neuf": 14500 } },
+      "HAVAL": {
+        "H6 GT 2.0 ESS (2000cc, China)": { "currency": "USD", "neuf": 21900 },
+        "Jolion Pro 1.5 HYB (1500cc, China)": { "currency": "USD", "neuf": 16400 }
+      },
+      "OMODA": {
+        "C5 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 16500 },
+        "E5 ELC (China)": { "currency": "USD", "neuf": 25900 }
+      },
+      "JAECOO": {
+        "J7 1.6 ESS (1600cc, China)": { "currency": "USD", "neuf": 20400 },
+        "J8 2.0 ESS (2000cc, China)": { "currency": "USD", "neuf": 28700 }
+      },
+      "ZEEKR": {
+        "001 ELC (China)": { "currency": "USD", "neuf": 38500 },
+        "X ELC (China)": { "currency": "USD", "neuf": 28900 }
+      },
+      "EXEED": {
+        "LX 1.6 ESS (1600cc, China)": { "currency": "USD", "neuf": 18700 },
+        "RX 2.0 ESS (2000cc, China)": { "currency": "USD", "neuf": 25600 }
       },
       "SWM": {
         "G01 1.5 ESS (1500cc, China)": { "currency": "USD", "neuf": 13500 },
@@ -787,8 +482,8 @@
       }
     };
 
-    const STORAGE_KEY = "eurocars_sales_db_v7_fr";
-    const MAIL_CFG_KEY = "eurocars_mail_cfg_v1";
+    const STORAGE_KEY = "eurocars_sales_db_v10_fr";
+    const MAIL_CFG_KEY = "eurocars_mail_cfg_v2";
     const FOREX_SOURCE_URL = "https://www.forexalgerie.com/";
     const FX_CACHE_KEY = "eurocars_forex_cache_v1";
     const el = (id) => document.getElementById(id);
@@ -800,17 +495,11 @@
     let activeSaleIndex = 0;
 
     function escapeHtml(str) {
-      return String(str || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
+      return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
     }
-
     function escapeCsv(val) {
       return `"${String(val ?? "").replace(/"/g, '""')}"`;
     }
-
     function showMsg(text, isError = false) {
       const box = el("dbNotice");
       box.style.display = "block";
@@ -824,11 +513,12 @@
       try { return JSON.parse(localStorage.getItem(MAIL_CFG_KEY) || "{}"); }
       catch (_) { return {}; }
     }
-
     function loadMailCfgToUI() {
       const cfg = getMailCfg();
       el("mailAdminTo").value = LOCKED_ADMIN_EMAIL;
+      el("waAdminTo").value = `+${LOCKED_ADMIN_WHATSAPP}`;
       el("mailAutoSend").checked = cfg.autoSend !== false;
+      el("waAutoSend").checked = cfg.waAutoSend !== false;
       el("mailProvider").value = cfg.provider || "emailjs";
       el("mailEndpoint").value = cfg.endpoint || "";
       el("mailServiceId").value = cfg.serviceId || "";
@@ -838,15 +528,18 @@
     el("btnSaveMailCfg").addEventListener("click", () => {
       const cfg = {
         autoSend: el("mailAutoSend").checked,
+        waAutoSend: el("waAutoSend").checked,
         provider: el("mailProvider").value,
         adminTo: LOCKED_ADMIN_EMAIL,
+        adminWa: LOCKED_ADMIN_WHATSAPP,
         endpoint: el("mailEndpoint").value.trim(),
         serviceId: el("mailServiceId").value.trim(),
         templateId: el("mailTemplateId").value.trim()
       };
       el("mailAdminTo").value = LOCKED_ADMIN_EMAIL;
+      el("waAdminTo").value = `+${LOCKED_ADMIN_WHATSAPP}`;
       localStorage.setItem(MAIL_CFG_KEY, JSON.stringify(cfg));
-      showMsg(`Configuration e-mail enregistrée (destinataire verrouillé : ${LOCKED_ADMIN_EMAIL}).`);
+      showMsg(`Config enregistrée (E-mail: ${LOCKED_ADMIN_EMAIL} · WhatsApp: +${LOCKED_ADMIN_WHATSAPP}).`);
     });
 
     function getFx() {
@@ -856,19 +549,11 @@
         USD: Math.max(0.01, Number(el("fxUsd").value) || 136)
       };
     }
-
-    function toDzd(amount, currency) {
-      return (Number(amount) || 0) * (getFx()[currency] || 1);
-    }
-
-    function fromDzd(dzdAmount, targetCur) {
-      return dzdAmount / (getFx()[targetCur] || 1);
-    }
-
+    function toDzd(amount, currency) { return (Number(amount) || 0) * (getFx()[currency] || 1); }
+    function fromDzd(dzdAmount, targetCur) { return dzdAmount / (getFx()[targetCur] || 1); }
     function fmtCur(amountInDisplayCur, cur) {
       return `${Number(amountInDisplayCur || 0).toLocaleString("fr-FR", { maximumFractionDigits: 2 })} ${curSymbol[cur] || cur}`;
     }
-
     function fmtTriCur(dzdAmount, primaryCur = "DZD") {
       const order = ["EUR", "USD", "DZD"].includes(primaryCur)
         ? [primaryCur, ...["EUR", "USD", "DZD"].filter((c) => c !== primaryCur)]
@@ -879,14 +564,12 @@
         subText: `${fmtCur(fromDzd(dzdAmount, sub1), sub1)} · ${fmtCur(fromDzd(dzdAmount, sub2), sub2)}`
       };
     }
-
     function setKpiTri(id, dzdAmount, primaryCur, colorClass = "") {
       const target = el(id);
       const { mainVal, subText } = fmtTriCur(dzdAmount, primaryCur);
       target.innerHTML = `${mainVal}<span class="kpi-sub">${subText}</span>`;
       target.className = colorClass;
     }
-
     function renderNetProfitTri(dzdAmount) {
       const fx = getFx();
       const dzd = Number(dzdAmount || 0);
@@ -900,18 +583,13 @@
         </div>
       `;
     }
-
     function curOptions(selected) {
       return ["DZD", "EUR", "USD"].map((c) => `<option value="${c}" ${c === selected ? "selected" : ""}>${c}</option>`).join("");
     }
-
     function payTypeOptions(selected) {
-      return [
-        { v: "percent", l: "Pourcentage (%)" },
-        { v: "amount", l: "Espèce (montant)" }
-      ].map((o) => `<option value="${o.v}" ${o.v === selected ? "selected" : ""}>${o.l}</option>`).join("");
+      return [{ v: "percent", l: "Pourcentage (%)" }, { v: "amount", l: "Espèce (montant)" }]
+        .map((o) => `<option value="${o.v}" ${o.v === selected ? "selected" : ""}>${o.l}</option>`).join("");
     }
-
     function syncFormPayInputs() {
       const isPercent = el("carPayType").value !== "amount";
       el("carPayPctBox").style.display = isPercent ? "flex" : "none";
@@ -919,8 +597,7 @@
     }
 
     function applyFxRates(eur, usd, sourceLabel) {
-      const eurVal = Number(eur);
-      const usdVal = Number(usd);
+      const eurVal = Number(eur), usdVal = Number(usd);
       if (!Number.isFinite(eurVal) || eurVal <= 0 || !Number.isFinite(usdVal) || usdVal <= 0) return false;
       el("fxEur").value = eurVal.toFixed(2);
       el("fxUsd").value = usdVal.toFixed(2);
@@ -956,37 +633,28 @@
         if (cached && applyFxRates(cached.eur, cached.usd, `${cached.sourceLabel} (cache)`)) return;
       } catch (_) {}
       el("fxSourceBadge").textContent = `Source : Manuel (${FOREX_SOURCE_URL})`;
-      if (force) showMsg("CORS bloqué sur forexalgerie.com ; utilisez rates.json ou la config mail.", true);
+      if (force) showMsg("CORS bloqué sur forexalgerie.com ; utilisez rates.json.", true);
     }
 
     function populateCatalogSelects() {
-      const bSel = el("catalogBrand");
-      const mSel = el("catalogModel");
+      const bSel = el("catalogBrand"), mSel = el("catalogModel");
       Object.keys(LEGACY_CATALOG).sort().forEach((brand) => {
         const opt = document.createElement("option");
-        opt.value = brand;
-        opt.textContent = brand;
-        bSel.appendChild(opt);
+        opt.value = brand; opt.textContent = brand; bSel.appendChild(opt);
       });
       bSel.addEventListener("change", () => {
         mSel.innerHTML = `<option value="">-- Catalogue : Modèle --</option>`;
-        const brand = bSel.value;
-        if (!brand) return;
-        Object.entries(LEGACY_CATALOG[brand] || {}).forEach(([model, meta]) => {
+        Object.entries(LEGACY_CATALOG[bSel.value] || {}).forEach(([model, meta]) => {
           const opt = document.createElement("option");
-          opt.value = model;
-          opt.textContent = `${model} (${meta.neuf} ${meta.currency})`;
-          mSel.appendChild(opt);
+          opt.value = model; opt.textContent = `${model} (${meta.neuf} ${meta.currency})`; mSel.appendChild(opt);
         });
       });
       mSel.addEventListener("change", () => {
         const meta = LEGACY_CATALOG[bSel.value]?.[mSel.value];
         if (!meta) return;
         el("carOrigin").value = mSel.value.includes("Europe") ? "Europe" : "China";
-        el("carBuy").value = meta.neuf;
-        el("carBuyCur").value = meta.currency;
-        el("carSell").value = Math.round(meta.neuf * 1.12);
-        el("carSellCur").value = meta.currency;
+        el("carBuy").value = meta.neuf; el("carBuyCur").value = meta.currency;
+        el("carSell").value = Math.round(meta.neuf * 1.12); el("carSellCur").value = meta.currency;
         el("carPayCur").value = meta.currency;
       });
     }
@@ -1000,12 +668,8 @@
       return String(sale.brand || "").toUpperCase().startsWith(q) || hay.includes(q);
     }
 
-    function loadDB() {
-      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"); }
-      catch (_) { return {}; }
-    }
+    function loadDB() { try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"); } catch (_) { return {}; } }
     function saveDB(db) { localStorage.setItem(STORAGE_KEY, JSON.stringify(db)); }
-
     function getMonthData(month) {
       const db = loadDB();
       if (!db[month]) { db[month] = { sales: [], staff: [] }; saveDB(db); }
@@ -1013,7 +677,6 @@
       if (!Array.isArray(db[month].staff)) db[month].staff = [];
       return db[month];
     }
-
     function setCarsTableVisibility(show) {
       carsTableVisible = Boolean(show);
       el("carsTableWrap").style.display = carsTableVisible ? "block" : "none";
@@ -1030,10 +693,7 @@
       const payType = s.payType === "amount" ? "amount" : "percent";
       const payVal = Math.max(0, Number(s.payValue) || 0);
       const payCur = s.payCur || s.sellCur || "DZD";
-
-      let paidDzd = payType === "percent"
-        ? (totalSellDzd * Math.min(100, payVal)) / 100
-        : Math.min(totalSellDzd, toDzd(payVal, payCur));
+      const paidDzd = payType === "percent" ? (totalSellDzd * Math.min(100, payVal)) / 100 : Math.min(totalSellDzd, toDzd(payVal, payCur));
       const paidPct = totalSellDzd > 0 ? (paidDzd / totalSellDzd) * 100 : 0;
       const remainingDzd = Math.max(0, totalSellDzd - paidDzd);
       const profitDzd = (sellDzd - buyDzd - costDzd) * qty;
@@ -1042,65 +702,56 @@
       return { qty, profitDzd, marginPct, costDzd, payType, payVal, paidDzd, paidPct, remainingDzd };
     }
 
-    async function sendOrderEmailNotification(sale, month) {
-      const cfg = getMailCfg();
+    function buildOrderSummaryText(sale, month) {
       const dispCur = el("displayCur").value || "DZD";
       const calc = calcSale(sale);
-      const subject = `Euro Cars Export — Commande ${sale.id} (${sale.brand} ${sale.model})`;
-      const bodyText = [
+      return [
+        `Euro Cars Export — Commande ${sale.id}`,
         `Mois: ${month}`,
-        `Destinataire verrouillé: ${LOCKED_ADMIN_EMAIL}`,
         `Client: ${sale.client || "Sans client"} (${sale.clientEmail || "N/A"})`,
         `Véhicule: ${sale.brand} ${sale.model} | Qté: ${calc.qty} | VIN: ${sale.vin || "N/A"}`,
         `Paiement: ${sale.payType === "percent" ? sale.payValue + "%" : fmtCur(sale.payValue, sale.payCur)} | Payé: ${fmtCur(fromDzd(calc.paidDzd, dispCur), dispCur)} | Reste: ${fmtCur(fromDzd(calc.remainingDzd, dispCur), dispCur)}`,
-        `Marge estimée: ${fmtCur(fromDzd(calc.profitDzd, dispCur), dispCur)} (${calc.marginPct.toFixed(1)}%)`,
-        `Recommandation directeur: ${sale.managerNote || "-"}`
+        `Marge: ${fmtCur(fromDzd(calc.profitDzd, dispCur), dispCur)} (${calc.marginPct.toFixed(1)}%)`,
+        `Direction: ${sale.managerNote || "-"}`
       ].join("\n");
+    }
 
+    async function sendOrderEmailNotification(sale, month) {
+      const cfg = getMailCfg();
+      const subject = `Euro Cars Export — Commande ${sale.id} (${sale.brand} ${sale.model})`;
+      const bodyText = buildOrderSummaryText(sale, month);
       const provider = cfg.provider || "emailjs";
       if (provider === "webhook" && cfg.endpoint) {
         try {
           const res = await fetch(cfg.endpoint, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ to: LOCKED_ADMIN_EMAIL, client_email: sale.clientEmail || "", subject, text: bodyText, sale, month })
+            method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ to: LOCKED_ADMIN_EMAIL, whatsapp: LOCKED_ADMIN_WHATSAPP, client_email: sale.clientEmail || "", subject, text: bodyText, sale, month })
           });
-          showMsg(res.ok ? `E-mail envoyé à ${LOCKED_ADMIN_EMAIL}.` : "Échec de l'envoi Webhook.", !res.ok);
+          showMsg(res.ok ? `E-mail envoyé à ${LOCKED_ADMIN_EMAIL}.` : "Échec Webhook.", !res.ok);
           return;
-        } catch (_) {
-          showMsg("Erreur réseau lors de l'envoi Webhook.", true);
-          return;
-        }
+        } catch (_) { showMsg("Erreur réseau Webhook.", true); return; }
       }
-
       if (provider === "emailjs" && cfg.endpoint && cfg.serviceId && cfg.templateId) {
         try {
           const res = await fetch("https://api.emailjs.com/api/v1.0/email/send", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
+            method: "POST", headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
-              user_id: cfg.endpoint,
-              service_id: cfg.serviceId,
-              template_id: cfg.templateId,
-              template_params: {
-                to_email: LOCKED_ADMIN_EMAIL,
-                client_email: sale.clientEmail || "",
-                subject,
-                message: bodyText,
-                client_name: sale.client || "Client"
-              }
+              user_id: cfg.endpoint, service_id: cfg.serviceId, template_id: cfg.templateId,
+              template_params: { to_email: LOCKED_ADMIN_EMAIL, whatsapp_to: LOCKED_ADMIN_WHATSAPP, client_email: sale.clientEmail || "", subject, message: bodyText, client_name: sale.client || "Client" }
             })
           });
-          showMsg(res.ok ? `E-mail envoyé à ${LOCKED_ADMIN_EMAIL}.` : "Échec EmailJS ; vérifiez vos clés.", !res.ok);
+          showMsg(res.ok ? `E-mail envoyé à ${LOCKED_ADMIN_EMAIL}.` : "Échec EmailJS.", !res.ok);
           return;
-        } catch (_) {
-          showMsg("Erreur réseau EmailJS.", true);
-          return;
-        }
+        } catch (_) { showMsg("Erreur réseau EmailJS.", true); return; }
       }
-
       window.open(`mailto:${encodeURIComponent(LOCKED_ADMIN_EMAIL)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(bodyText)}`, "_blank", "noopener");
       showMsg(`Brouillon e-mail ouvert vers ${LOCKED_ADMIN_EMAIL}.`);
+    }
+
+    function sendOrderWhatsAppNotification(sale, month) {
+      const text = encodeURIComponent(buildOrderSummaryText(sale, month));
+      window.open(`https://wa.me/${LOCKED_ADMIN_WHATSAPP}?text=${text}`, "_blank", "noopener");
+      showMsg(`WhatsApp ouvert vers +${LOCKED_ADMIN_WHATSAPP}.`);
     }
 
     function renderActiveSaleStrip(sales) {
@@ -1112,10 +763,7 @@
       const { profitDzd, marginPct, paidDzd, paidPct, remainingDzd } = calcSale(s);
       const dispCur = el("displayCur").value || "DZD";
       const isPercent = (s.payType || "percent") === "percent";
-
-      el("activeSaleLabel").textContent =
-        `Commande #${sales.length - activeSaleIndex} · ${s.client || "Sans client"} · Payé : ${fmtCur(fromDzd(paidDzd, dispCur), dispCur)} (${paidPct.toFixed(1)}%) · Reste : ${fmtCur(fromDzd(remainingDzd, dispCur), dispCur)} · Marge : ${fmtCur(fromDzd(profitDzd, dispCur), dispCur)} (${marginPct.toFixed(1)}%)`;
-
+      el("activeSaleLabel").textContent = `Commande #${sales.length - activeSaleIndex} · ${s.client || "Sans client"} · Payé : ${fmtCur(fromDzd(paidDzd, dispCur), dispCur)} (${paidPct.toFixed(1)}%) · Reste : ${fmtCur(fromDzd(remainingDzd, dispCur), dispCur)} · Marge : ${fmtCur(fromDzd(profitDzd, dispCur), dispCur)} (${marginPct.toFixed(1)}%)`;
       el("activeSaleFields").innerHTML = `
         <div><label>Client</label><input class="mini-input" value="${escapeHtml(s.client || "")}" onchange="updateSale(${activeSaleIndex}, 'client', this.value)" /></div>
         <div><label>E-mail client</label><input class="mini-input" type="email" value="${escapeHtml(s.clientEmail || "")}" onchange="updateSale(${activeSaleIndex}, 'clientEmail', this.value)" /></div>
@@ -1124,31 +772,9 @@
         <div><label>Modèle</label><input class="mini-input" value="${escapeHtml(s.model)}" onchange="updateSale(${activeSaleIndex}, 'model', this.value)" /></div>
         <div><label>N° d'immat. / VIN</label><input class="reg-input" value="${escapeHtml(s.vin || "")}" onchange="updateSale(${activeSaleIndex}, 'vin', this.value)" /></div>
         <div><label>Qté</label><input class="mini-input" type="number" min="1" value="${s.qty || 1}" onchange="updateSale(${activeSaleIndex}, 'qty', this.value)" /></div>
-        <div>
-          <label>Achat</label>
-          <div class="pair">
-            <input class="mini-input" type="number" step="0.01" value="${s.buy || 0}" onchange="updateSale(${activeSaleIndex}, 'buy', this.value)" />
-            <select class="mini-sel" onchange="updateSale(${activeSaleIndex}, 'buyCur', this.value)">${curOptions(s.buyCur || "EUR")}</select>
-          </div>
-        </div>
-        <div>
-          <label>Vente</label>
-          <div class="pair">
-            <input class="mini-input" type="number" step="0.01" value="${s.sell || 0}" onchange="updateSale(${activeSaleIndex}, 'sell', this.value)" />
-            <select class="mini-sel" onchange="updateSale(${activeSaleIndex}, 'sellCur', this.value)">${curOptions(s.sellCur || "DZD")}</select>
-          </div>
-        </div>
-        <div>
-          <label>Paiement client</label>
-          <div class="pair">
-            <select class="mini-sel" style="width:92px;" onchange="updateSale(${activeSaleIndex}, 'payType', this.value)">${payTypeOptions(s.payType || "percent")}</select>
-            <input class="mini-input" type="number" min="0" ${isPercent ? 'max="100"' : ""} step="0.01" value="${s.payValue || 0}" onchange="updateSale(${activeSaleIndex}, 'payValue', this.value)" />
-            ${isPercent
-              ? `<span class="pay-addon">%</span>`
-              : `<select class="mini-sel" onchange="updateSale(${activeSaleIndex}, 'payCur', this.value)">${curOptions(s.payCur || "DZD")}</select>`
-            }
-          </div>
-        </div>
+        <div><label>Achat</label><div class="pair"><input class="mini-input" type="number" step="0.01" value="${s.buy || 0}" onchange="updateSale(${activeSaleIndex}, 'buy', this.value)" /><select class="mini-sel" onchange="updateSale(${activeSaleIndex}, 'buyCur', this.value)">${curOptions(s.buyCur || "EUR")}</select></div></div>
+        <div><label>Vente</label><div class="pair"><input class="mini-input" type="number" step="0.01" value="${s.sell || 0}" onchange="updateSale(${activeSaleIndex}, 'sell', this.value)" /><select class="mini-sel" onchange="updateSale(${activeSaleIndex}, 'sellCur', this.value)">${curOptions(s.sellCur || "DZD")}</select></div></div>
+        <div><label>Paiement client</label><div class="pair"><select class="mini-sel" style="width:92px;" onchange="updateSale(${activeSaleIndex}, 'payType', this.value)">${payTypeOptions(s.payType || "percent")}</select><input class="mini-input" type="number" min="0" ${isPercent ? 'max="100"' : ""} step="0.01" value="${s.payValue || 0}" onchange="updateSale(${activeSaleIndex}, 'payValue', this.value)" />${isPercent ? `<span class="pay-addon">%</span>` : `<select class="mini-sel" onchange="updateSale(${activeSaleIndex}, 'payCur', this.value)">${curOptions(s.payCur || "DZD")}</select>`}</div></div>
       `;
     }
 
@@ -1157,175 +783,106 @@
       const data = getMonthData(month);
       const dispCur = el("displayCur").value || "DZD";
       const q = el("carSearch").value || "";
-
       const typesSet = new Set();
       let totalCars = 0, totalSpecialDzd = 0, totalGrossProfitDzd = 0;
-
       const carsBody = el("carsBody");
       carsBody.innerHTML = "";
-
       data.sales.forEach((s, idx) => {
         const { qty, profitDzd, marginPct, costDzd, payType, payVal, paidDzd, paidPct, remainingDzd } = calcSale(s);
         typesSet.add(`${s.brand}|${s.model}`.toLowerCase());
-        totalCars += qty;
-        totalSpecialDzd += costDzd * qty;
-        totalGrossProfitDzd += profitDzd;
-
+        totalCars += qty; totalSpecialDzd += costDzd * qty; totalGrossProfitDzd += profitDzd;
         if (!matchesSearch(s, q)) return;
-
         const managerBadge = s.managerNote ? `<br><span class="manager-pill">Direction : ${escapeHtml(s.managerNote)}</span>` : "";
         const payLabel = payType === "percent" ? `${payVal}%` : fmtCur(payVal, s.payCur || "DZD");
-        const payBadge = `<span class="pay-pill">Payé : ${payLabel} (${paidPct.toFixed(0)}%)</span>`;
-
         const tr = document.createElement("tr");
         tr.innerHTML = `
-          <td><strong>${escapeHtml(s.client || "Sans client")}</strong> — ${escapeHtml(s.brand)} ${escapeHtml(s.model)}<br><small style="color:#64748b;">${escapeHtml(s.clientEmail || "")} · ${escapeHtml(s.date || "")}</small>${managerBadge}${payBadge}</td>
+          <td><strong>${escapeHtml(s.client || "Sans client")}</strong> — ${escapeHtml(s.brand)} ${escapeHtml(s.model)}<br><small style="color:#64748b;">${escapeHtml(s.clientEmail || "")} · ${escapeHtml(s.origin || "")} · ${escapeHtml(s.date || "")}</small>${managerBadge}<span class="pay-pill">Payé : ${payLabel} (${paidPct.toFixed(0)}%)</span></td>
           <td><input class="reg-input" type="text" value="${escapeHtml(s.vin || "")}" onchange="updateSale(${idx}, 'vin', this.value)" /></td>
-          <td>${qty}</td>
-          <td>${fmtCur(s.buy || 0, s.buyCur || "EUR")}</td>
-          <td>${fmtCur(s.sell || 0, s.sellCur || "DZD")}</td>
+          <td>${qty}</td><td>${fmtCur(s.buy || 0, s.buyCur || "EUR")}</td><td>${fmtCur(s.sell || 0, s.sellCur || "DZD")}</td>
           <td><strong>${fmtCur(fromDzd(paidDzd, dispCur), dispCur)}</strong><br><small style="color:#64748b;">Reste : ${fmtCur(fromDzd(remainingDzd, dispCur), dispCur)}</small></td>
           <td class="${profitDzd >= 0 ? "profit-ok" : "profit-bad"}">${fmtCur(fromDzd(profitDzd, dispCur), dispCur)}</td>
-          <td>${marginPct.toFixed(1)}%</td>
-          <td><button class="ghost" onclick="removeSale(${idx})">Suppr.</button></td>
+          <td>${marginPct.toFixed(1)}%</td><td><button class="ghost" onclick="removeSale(${idx})">Suppr.</button></td>
         `;
         carsBody.appendChild(tr);
       });
-
       renderActiveSaleStrip(data.sales);
-
       let totalStaffDzd = 0;
-      const staffBody = el("staffBody");
-      staffBody.innerHTML = "";
+      const staffBody = el("staffBody"); staffBody.innerHTML = "";
       data.staff.forEach((st, idx) => {
         const sCur = st.cur || "DZD";
         const net = (Number(st.base) || 0) + (Number(st.comm) || 0) - (Number(st.ded) || 0);
         totalStaffDzd += toDzd(net, sCur);
         const tr = document.createElement("tr");
-        tr.innerHTML = `
-          <td><strong>${escapeHtml(st.name)}</strong><br><small style="color:#64748b;">${escapeHtml(sCur)}</small></td>
-          <td>${escapeHtml(st.role || "-")}</td>
-          <td>${fmtCur(net, sCur)}</td>
-          <td><button class="ghost" onclick="removeStaff(${idx})">Suppr.</button></td>
-        `;
+        tr.innerHTML = `<td><strong>${escapeHtml(st.name)}</strong><br><small style="color:#64748b;">${escapeHtml(sCur)}</small></td><td>${escapeHtml(st.role || "-")}</td><td>${fmtCur(net, sCur)}</td><td><button class="ghost" onclick="removeStaff(${idx})">Suppr.</button></td>`;
         staffBody.appendChild(tr);
       });
-
-      const netProfitDzd = totalGrossProfitDzd - totalStaffDzd;
       el("kpiSalesCount").textContent = data.sales.length;
       el("kpiTypes").textContent = typesSet.size;
       el("kpiCars").textContent = totalCars;
       setKpiTri("kpiSpecial", totalSpecialDzd, dispCur);
       setKpiTri("kpiStaff", totalStaffDzd, dispCur);
       setKpiTri("kpiGrossProfit", totalGrossProfitDzd, dispCur, totalGrossProfitDzd >= 0 ? "profit-ok" : "profit-bad");
-      renderNetProfitTri(netProfitDzd);
+      renderNetProfitTri(totalGrossProfitDzd - totalStaffDzd);
     }
 
     window.updateSale = (index, field, val) => {
-      const month = el("monthPicker").value || defaultMonth;
-      const db = loadDB();
-      const sale = db[month]?.sales?.[index];
+      const month = el("monthPicker").value || defaultMonth, db = loadDB(), sale = db[month]?.sales?.[index];
       if (!sale) return;
       if (field === "vin") sale.vin = String(val || "").trim().toUpperCase();
-      else if (["client", "clientEmail", "managerNote", "brand", "model", "origin", "buyCur", "sellCur", "costCur", "payType", "payCur"].includes(field)) sale[field] = val;
-      else sale[field] = field === "qty" ? Math.max(1, Number(val) || 1) : Math.max(0, Number(val) || 0);
-      saveDB(db);
-      render();
+      else if (["client", "clientEmail", "managerNote", "brand", "model", "origin", "buyCur", "sellCur", "costCur", "payType", "payCur"].includes(field)) {
+        sale[field] = val;
+        if (field === "payType" && val === "amount" && !sale.payCur) sale.payCur = sale.sellCur || "DZD";
+      } else sale[field] = field === "qty" ? Math.max(1, Number(val) || 1) : Math.max(0, Number(val) || 0);
+      saveDB(db); render();
     };
-
-    window.removeSale = (index) => {
-      const month = el("monthPicker").value || defaultMonth;
-      const db = loadDB();
-      if (!db[month]?.sales) return;
-      db[month].sales.splice(index, 1);
-      saveDB(db);
-      render();
-    };
-
-    window.removeStaff = (index) => {
-      const month = el("monthPicker").value || defaultMonth;
-      const db = loadDB();
-      if (!db[month]?.staff) return;
-      db[month].staff.splice(index, 1);
-      saveDB(db);
-      render();
-    };
+    window.removeSale = (index) => { const m = el("monthPicker").value || defaultMonth, db = loadDB(); db[m]?.sales?.splice(index, 1); saveDB(db); render(); };
+    window.removeStaff = (index) => { const m = el("monthPicker").value || defaultMonth, db = loadDB(); db[m]?.staff?.splice(index, 1); saveDB(db); render(); };
 
     el("carPayType").addEventListener("change", syncFormPayInputs);
-
     el("btnAddCar").addEventListener("click", async () => {
-      const client = el("carClient").value.trim();
-      const clientEmail = el("carClientEmail").value.trim();
-      const managerNote = el("carManagerNote").value.trim();
-      const brand = el("catalogBrand").value.trim();
-      const model = el("catalogModel").value.trim();
-      if (!brand || !model) {
-        showMsg("Veuillez sélectionner la marque et le modèle dans le catalogue.", true);
-        return;
-      }
+      const client = el("carClient").value.trim(), clientEmail = el("carClientEmail").value.trim(), managerNote = el("carManagerNote").value.trim();
+      const brand = el("catalogBrand").value.trim(), model = el("catalogModel").value.trim();
+      if (!brand || !model) { showMsg("Veuillez sélectionner la marque et le modèle dans le catalogue.", true); return; }
       const payType = el("carPayType").value;
-      const payValue = payType === "percent"
-        ? Math.min(100, Math.max(0, Number(el("carPayPct").value) || 0))
-        : Math.max(0, Number(el("carPayValue").value) || 0);
+      const payValue = payType === "percent" ? Math.min(100, Math.max(0, Number(el("carPayPct").value) || 0)) : Math.max(0, Number(el("carPayValue").value) || 0);
       const payCur = payType === "percent" ? el("carSellCur").value : el("carPayCur").value;
-
-      const month = el("monthPicker").value || defaultMonth;
-      const db = loadDB();
+      const month = el("monthPicker").value || defaultMonth, db = loadDB();
       if (!db[month]) db[month] = { sales: [], staff: [] };
       const newSale = {
-        id: "SALE-" + Date.now(),
-        date: new Date().toISOString().slice(0, 10),
-        client, clientEmail, managerNote, brand, model,
-        vin: el("carVin").value.trim().toUpperCase(),
-        origin: el("carOrigin").value,
-        qty: Math.max(1, Number(el("carQty").value) || 1),
-        buy: Math.max(0, Number(el("carBuy").value) || 0),
-        buyCur: el("carBuyCur").value,
-        sell: Math.max(0, Number(el("carSell").value) || 0),
-        sellCur: el("carSellCur").value,
-        cost: Math.max(0, Number(el("carCost").value) || 0),
-        costCur: el("carCostCur").value,
-        payType, payValue, payCur
+        id: "SALE-" + Date.now(), date: new Date().toISOString().slice(0, 10), client, clientEmail, managerNote, brand, model,
+        vin: el("carVin").value.trim().toUpperCase(), origin: el("carOrigin").value, qty: Math.max(1, Number(el("carQty").value) || 1),
+        buy: Math.max(0, Number(el("carBuy").value) || 0), buyCur: el("carBuyCur").value,
+        sell: Math.max(0, Number(el("carSell").value) || 0), sellCur: el("carSellCur").value,
+        cost: Math.max(0, Number(el("carCost").value) || 0), costCur: el("carCostCur").value, payType, payValue, payCur
       };
-      db[month].sales.unshift(newSale);
-      saveDB(db);
-      activeSaleIndex = 0;
-      el("carSearch").value = "";
-      el("catalogBrand").value = "";
+      db[month].sales.unshift(newSale); saveDB(db); activeSaleIndex = 0; el("carSearch").value = ""; el("catalogBrand").value = "";
       el("catalogModel").innerHTML = `<option value="">-- Catalogue : Modèle --</option>`;
       ["carClient", "carClientEmail", "carManagerNote", "carVin", "carBuy", "carSell", "carCost", "carPayPct", "carPayValue"].forEach((id) => (el(id).value = ""));
-      el("carQty").value = "1";
-      el("carPayType").value = "percent";
-      syncFormPayInputs();
-      render();
+      el("carQty").value = "1"; el("carPayType").value = "percent"; syncFormPayInputs(); render();
       showMsg(`Commande enregistrée${client ? " pour " + client : ""} : ${brand} ${model}`);
       if (el("mailAutoSend").checked) await sendOrderEmailNotification(newSale, month);
+      if (el("waAutoSend").checked) sendOrderWhatsAppNotification(newSale, month);
     });
 
     el("btnSendActiveEmail").addEventListener("click", async () => {
-      const month = el("monthPicker").value || defaultMonth;
-      const sales = getMonthData(month).sales;
+      const m = el("monthPicker").value || defaultMonth, sales = getMonthData(m).sales;
       if (!sales.length) { showMsg("Aucune commande à envoyer.", true); return; }
-      await sendOrderEmailNotification(sales[activeSaleIndex] || sales[0], month);
+      await sendOrderEmailNotification(sales[activeSaleIndex] || sales[0], m);
+    });
+    el("btnSendActiveWhatsApp").addEventListener("click", () => {
+      const m = el("monthPicker").value || defaultMonth, sales = getMonthData(m).sales;
+      if (!sales.length) { showMsg("Aucune commande à envoyer.", true); return; }
+      sendOrderWhatsAppNotification(sales[activeSaleIndex] || sales[0], m);
+    });
+    el("btnPrintActive").addEventListener("click", () => {
+      const m = el("monthPicker").value || defaultMonth, sales = getMonthData(m).sales;
+      if (!sales.length) { showMsg("Aucune commande à imprimer.", true); return; }
+      window.print();
     });
 
-    el("btnPrevSale").addEventListener("click", () => {
-      const sales = getMonthData(el("monthPicker").value || defaultMonth).sales;
-      if (sales.length) { activeSaleIndex = (activeSaleIndex + 1) % sales.length; renderActiveSaleStrip(sales); }
-    });
-    el("btnNextSale").addEventListener("click", () => {
-      const sales = getMonthData(el("monthPicker").value || defaultMonth).sales;
-      if (sales.length) { activeSaleIndex = (activeSaleIndex - 1 + sales.length) % sales.length; renderActiveSaleStrip(sales); }
-    });
-    el("btnDeleteActiveSale").addEventListener("click", () => {
-      const month = el("monthPicker").value || defaultMonth;
-      const db = loadDB();
-      if (!db[month]?.sales?.length) return;
-      db[month].sales.splice(activeSaleIndex, 1);
-      saveDB(db);
-      render();
-    });
-
+    el("btnPrevSale").addEventListener("click", () => { const s = getMonthData(el("monthPicker").value || defaultMonth).sales; if (s.length) { activeSaleIndex = (activeSaleIndex + 1) % s.length; renderActiveSaleStrip(s); } });
+    el("btnNextSale").addEventListener("click", () => { const s = getMonthData(el("monthPicker").value || defaultMonth).sales; if (s.length) { activeSaleIndex = (activeSaleIndex - 1 + s.length) % s.length; renderActiveSaleStrip(s); } });
+    el("btnDeleteActiveSale").addEventListener("click", () => { const m = el("monthPicker").value || defaultMonth, db = loadDB(); if (!db[m]?.sales?.length) return; db[m].sales.splice(activeSaleIndex, 1); saveDB(db); render(); });
     el("btnToggleCarsTable").addEventListener("click", () => setCarsTableVisibility(!carsTableVisible));
     el("btnSearchCar").addEventListener("click", () => { setCarsTableVisibility(true); render(); });
     el("btnClearSearch").addEventListener("click", () => { el("carSearch").value = ""; render(); });
@@ -1334,59 +891,38 @@
     el("btnSyncForex")?.addEventListener("click", () => syncForexRates(true));
 
     el("btnAddStaff").addEventListener("click", () => {
-      const name = el("staffName").value.trim();
-      if (!name) return;
-      const month = el("monthPicker").value || defaultMonth;
-      const db = loadDB();
-      if (!db[month]) db[month] = { sales: [], staff: [] };
-      db[month].staff.push({
-        name, role: el("staffRole").value.trim(), cur: el("staffCur").value,
-        base: Math.max(0, Number(el("staffBase").value) || 0),
-        comm: Math.max(0, Number(el("staffComm").value) || 0),
-        ded: Math.max(0, Number(el("staffDed").value) || 0)
-      });
-      saveDB(db);
-      ["staffName", "staffRole", "staffBase", "staffComm", "staffDed"].forEach((id) => (el(id).value = ""));
-      render();
+      const name = el("staffName").value.trim(); if (!name) return;
+      const m = el("monthPicker").value || defaultMonth, db = loadDB();
+      if (!db[m]) db[m] = { sales: [], staff: [] };
+      db[m].staff.push({ name, role: el("staffRole").value.trim(), cur: el("staffCur").value, base: Math.max(0, Number(el("staffBase").value) || 0), comm: Math.max(0, Number(el("staffComm").value) || 0), ded: Math.max(0, Number(el("staffDed").value) || 0) });
+      saveDB(db); ["staffName", "staffRole", "staffBase", "staffComm", "staffDed"].forEach((id) => (el(id).value = "")); render();
     });
 
     el("btnExportCsv").addEventListener("click", () => {
-      const month = el("monthPicker").value || defaultMonth;
-      const sales = getMonthData(month).sales;
-      const headers = ["ID", "Date", "Client", "Email_Client", "Destinataire_Verrouille", "Recommandation_Directeur", "Marque", "Modele", "VIN_Immat", "Quantite", "Achat", "Devise_Achat", "Vente", "Devise_Vente", "Type_Paiement", "Valeur_Paiement", "Paye_DZD", "Reste_DZD", "Profit_DZD", "Marge_Pct"];
+      const m = el("monthPicker").value || defaultMonth, sales = getMonthData(m).sales;
+      const headers = ["ID", "Date", "Client", "Email_Client", "Email_Verrouille", "WhatsApp_Verrouille", "Recommandation_Directeur", "Marque", "Modele", "VIN_Immat", "Origine", "Quantite", "Achat", "Devise_Achat", "Vente", "Devise_Vente", "Couts_Specifiques", "Devise_Couts", "Type_Paiement", "Valeur_Paiement", "Paye_DZD", "Reste_DZD", "Profit_DZD", "Marge_Pct"];
       const rows = sales.map((s) => {
-        const { qty, profitDzd, marginPct, payType, payVal, paidDzd, remainingDzd } = calcSale(s);
-        return [s.id || "", s.date || "", s.client || "", s.clientEmail || "", LOCKED_ADMIN_EMAIL, s.managerNote || "", s.brand || "", s.model || "", s.vin || "", qty, s.buy || 0, s.buyCur || "EUR", s.sell || 0, s.sellCur || "DZD", payType, payVal, paidDzd.toFixed(2), remainingDzd.toFixed(2), profitDzd.toFixed(2), marginPct.toFixed(2)].map(escapeCsv).join(";");
+        const { qty, profitDzd, marginPct, costDzd, payType, payVal, paidDzd, remainingDzd } = calcSale(s);
+        return [s.id || "", s.date || "", s.client || "", s.clientEmail || "", LOCKED_ADMIN_EMAIL, LOCKED_ADMIN_WHATSAPP, s.managerNote || "", s.brand || "", s.model || "", s.vin || "", s.origin || "", qty, s.buy || 0, s.buyCur || "EUR", s.sell || 0, s.sellCur || "DZD", s.cost || 0, s.costCur || "DZD", payType, payVal, paidDzd.toFixed(2), remainingDzd.toFixed(2), profitDzd.toFixed(2), marginPct.toFixed(2)].map(escapeCsv).join(";");
       });
       const blob = new Blob(["\uFEFF" + [headers.map(escapeCsv).join(";"), ...rows].join("\n")], { type: "text/csv;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url; a.download = `euro-cars-sales-${month}.csv`; a.click(); URL.revokeObjectURL(url);
+      const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = `euro-cars-sales-${m}.csv`; a.click(); URL.revokeObjectURL(url);
       showMsg(`Export CSV réussi (${sales.length} ligne(s)).`);
     });
 
     el("btnExport").addEventListener("click", () => {
-      const month = el("monthPicker").value || defaultMonth;
+      const m = el("monthPicker").value || defaultMonth;
       const blob = new Blob([JSON.stringify(loadDB(), null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url; a.download = `euro-cars-sales-${month}.json`; a.click(); URL.revokeObjectURL(url);
+      const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = `euro-cars-sales-${m}.json`; a.click(); URL.revokeObjectURL(url);
     });
 
     el("importFile").addEventListener("change", async (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      try {
-        const parsed = JSON.parse(await file.text());
-        if (parsed && typeof parsed === "object") { saveDB({ ...loadDB(), ...parsed }); render(); showMsg("Import JSON réussi."); }
-      } catch (_) { showMsg("Fichier JSON invalide.", true); }
+      const file = e.target.files?.[0]; if (!file) return;
+      try { const parsed = JSON.parse(await file.text()); if (parsed && typeof parsed === "object") { saveDB({ ...loadDB(), ...parsed }); render(); showMsg("Import JSON réussi."); } }
+      catch (_) { showMsg("Fichier JSON invalide.", true); }
     });
 
-    loadMailCfgToUI();
-    populateCatalogSelects();
-    syncFormPayInputs();
-    render();
-    syncForexRates(false);
+    loadMailCfgToUI(); populateCatalogSelects(); syncFormPayInputs(); render(); syncForexRates(false);
   </script>
 </body>
 </html>
