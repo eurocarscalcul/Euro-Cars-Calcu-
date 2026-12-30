@@ -50,6 +50,26 @@
       color: var(--muted);
       line-height: 1.45;
     }
+    .kpi-tri-list {
+      margin-top: 8px;
+      display: grid;
+      gap: 4px;
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: var(--navy);
+    }
+    .kpi-tri-list span {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 8px;
+      border-radius: 7px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+    }
+    .kpi-tri-list small { margin: 0; font-size: 0.74rem; }
+    .kpi-tri-list strong { font-size: 0.88rem; }
 
     .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; }
     .card-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
@@ -154,7 +174,7 @@
       <div class="kpi"><small>Coûts spécifiques</small><strong id="kpiSpecial">0</strong></div>
       <div class="kpi"><small>Salaires &amp; commissions</small><strong id="kpiStaff">0</strong></div>
       <div class="kpi"><small>Marge brute ventes</small><strong id="kpiGrossProfit">0</strong></div>
-      <div class="kpi"><small>Bénéfice net mensuel</small><strong id="kpiNetProfit">0</strong></div>
+      <div class="kpi"><small>Bénéfice net mensuel</small><div id="kpiNetProfit">0</div></div>
     </section>
 
     <div class="two-col">
@@ -418,6 +438,24 @@
       target.className = colorClass;
     }
 
+    function renderNetProfitTri(dzdAmount) {
+      const fx = getFx();
+      const dzd = Number(dzdAmount || 0);
+      const eur = dzd / fx.EUR;
+      const usd = dzd / fx.USD;
+      const cls = dzd >= 0 ? "profit-ok" : "profit-bad";
+
+      const box = el("kpiNetProfit");
+      box.className = cls;
+      box.innerHTML = `
+        <div class="kpi-tri-list">
+          <span><small>DZD</small><strong>${fmtCur(dzd, "DZD")}</strong></span>
+          <span><small>EUR</small><strong>${fmtCur(eur, "EUR")}</strong></span>
+          <span><small>USD</small><strong>${fmtCur(usd, "USD")}</strong></span>
+        </div>
+      `;
+    }
+
     function curOptions(selected) {
       return ["DZD", "EUR", "USD"]
         .map((c) => `<option value="${c}" ${c === selected ? "selected" : ""}>${c}</option>`)
@@ -672,7 +710,7 @@
       setKpiTri("kpiSpecial", totalSpecialDzd, dispCur);
       setKpiTri("kpiStaff", totalStaffDzd, dispCur);
       setKpiTri("kpiGrossProfit", totalGrossProfitDzd, dispCur, totalGrossProfitDzd >= 0 ? "profit-ok" : "profit-bad");
-      setKpiTri("kpiNetProfit", netProfitDzd, dispCur, netProfitDzd >= 0 ? "profit-ok" : "profit-bad");
+      renderNetProfitTri(netProfitDzd);
     }
 
     window.updateSale = (index, field, val) => {
